@@ -1,0 +1,154 @@
+/* B · 日常收支. This final theme owns the shared palette and page hierarchy. */
+:root{color-scheme:light;--page:#f8fbf8;--ink:#173e31;--muted:#506b5d;--surface:#fff;--accent:#236848;--soft:#e6f0e8;--line:#dce8df;--summary:#dcebd6;--account-mint:#236848;--account-soft:#e6f0e8;--account-quiet:#506b5d;--account-white:#fff;--account-shadow:none}
+html,body.native-app{background:var(--page);color:var(--ink)}
+body.native-app{font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.5}
+::selection{background:#c6dfbe;color:#173e31}
+input,textarea{caret-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+*{scrollbar-color:#8fa595 var(--page);scrollbar-width:thin}
+button,input,select{font-variant-numeric:tabular-nums}
+h1,h2,h3{color:var(--ink);letter-spacing:0}
+.native-app .app,.native-app #settings.mobile-active,.native-app #manual,.screen-account-detail{background:var(--page)}
+.native-app .app{padding:26px 22px 108px}
+.v21-header,#assets .v21-header,#settings>.settings-header{padding:0 0 22px;min-height:76px;align-items:center}
+.v21-header h1,#assets .v21-header h1,#settings .settings-header h1{font-size:26px;font-weight:700;letter-spacing:0;white-space:normal;margin:0}
+.v21-header .subtitle,#assets .v21-header .subtitle,#settings .settings-header .subtitle{font-size:13px;color:var(--muted);letter-spacing:0;line-height:1.6;margin-top:4px;white-space:normal}
+.header-actions{gap:8px}.icon-btn{color:var(--ink);min-width:44px;min-height:48px}
+.home-month{margin:0 0 16px;flex-wrap:wrap}.month,.month h1{font-size:15px;font-weight:600;color:var(--ink)}
+.month{background:transparent;padding:0;min-height:48px}
+.filter,.segmented{background:var(--soft);border-radius:12px;padding:3px}
+.filter button,.segmented button{color:var(--muted);font-size:14px;min-height:42px;border-radius:9px}
+.filter button.active,.segmented button.active,.entry-tabs button.active{background:var(--accent);color:#fff;font-weight:650;box-shadow:none}
+.filter button.active,.segmented button.active{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.summary.balance{display:grid;grid-template-columns:minmax(0,1fr);height:auto;padding:22px 20px 12px;background:var(--summary);border-radius:16px;gap:0;box-shadow:none}
+.balance .summary-label{font-size:14px;color:#365b43;margin:0 0 2px}
+.balance .summary-amount{font-size:clamp(28px,8.7vw,38px);color:var(--ink);font-weight:700;letter-spacing:-.03em;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.balance .summary-amount small{font-size:21px}.summary .small{font-size:13px;color:#365b43}.balance #home-count{margin-top:5px}
+.home-secondary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:20px 0 12px}
+.home-secondary span{display:block;font-size:13px;color:#365b43}.home-secondary strong{display:block;font-size:19px;font-weight:650;margin-top:3px;overflow-wrap:anywhere}
+.balance .summary-trend{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;text-align:left;border-top:1px solid #bdd1b8;padding:8px 0;color:var(--ink)}
+.balance .spark-bars{height:24px;width:90px;order:2;margin:0;gap:4px}.balance .spark-bars i{width:4px;background:#73966c}.balance .spark-bars i:nth-child(3n){background:var(--accent)}
+.balance .trend{font-size:13px;color:#365b43}
+#monthly-budget{grid-column:1/-1;margin:0;min-height:54px;border-top:1px solid #bdd1b8;padding:11px 0 0;color:#365b43;font-size:13px}
+#monthly-budget.budget-unset .budget-status{font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}.budget-meter{background:#bdd1b8}.budget-fill{background:var(--accent)}
+#monthly-budget.over-budget{color:#843e24}#monthly-budget.over-budget .budget-fill{background:#9e4929}
+.date-line{padding:26px 0 9px;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:4px}
+.transactions{padding:0;background:transparent;border-radius:0;box-shadow:none}
+.transaction{min-height:76px;gap:12px;border-bottom:1px solid var(--line)}
+.record-name{font-size:15px;font-weight:600;margin-bottom:4px}.record-meta{font-size:12px;color:var(--muted)}
+.entry-amount,.entry-amount.positive,.transaction .entry-amount{color:var(--ink);font-size:16px;font-weight:650;letter-spacing:-.02em}
+.category-icon,.circle,.category-icon.blue,.category-icon.orange,.category-icon.pink,.category-icon.brown,.category-tone-0,.category-tone-1,.category-tone-2,.category-tone-3,.category-tone-4{background:var(--soft);color:var(--accent);border-radius:12px;box-shadow:none;width:42px;height:42px;flex-basis:42px;font-size:19px}
+.entry-subtitle .tag,.transaction .tag,.pending{font-size:12px;color:var(--accent);background:var(--soft);padding:2px 7px}.tag.manual,.tag.ai{color:var(--accent);background:var(--soft)}
+.chevron{color:var(--muted)}.empty-state,.muted,.small,.record-meta,.recognition-state{color:var(--muted)}
+.recognition-entry{background:var(--soft);border-radius:12px}.recognition-entry .entry-subtitle{color:var(--muted);font-size:13px}
+.native-app .bottom-nav{height:86px;padding:12px 12px max(10px,env(safe-area-inset-bottom));background:var(--page);border-radius:0;border-top:1px solid var(--line);box-shadow:none;backdrop-filter:none}
+.nav-item{color:var(--muted);font-size:12px;gap:5px}.nav-item.active{color:var(--accent);font-weight:750}.nav-item.active>span:last-child{border-bottom:2px solid var(--accent)}
+.round-add,.nav-add,#assets #add-account{background:var(--accent);box-shadow:none;color:#fff;border-radius:14px}.nav-add{width:48px;height:48px;margin:0 auto;font-size:24px}.nav-add i{font-size:24px}
+.card{background:var(--surface);border-radius:16px;box-shadow:none}
+.stats-controls{gap:10px;flex-wrap:wrap}.analysis-card{padding:20px;background:var(--soft)}
+#analysis-label{color:var(--muted);font-size:14px}.analysis-total{color:var(--ink);font-size:34px;overflow-wrap:anywhere;white-space:normal}.analysis-total small{font-size:22px}
+.stats-components{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:13px}.stats-components strong{flex-basis:100%;font-weight:600;color:var(--ink)}
+.change{color:var(--muted);font-size:13px;margin:10px 0 20px}.stats-chart{gap:18px;flex-wrap:wrap}.donut{width:170px;height:170px;flex-basis:170px}
+.donut:before{background:var(--soft)}.donut-center{color:var(--muted);gap:2px}.donut-center strong{font-size:28px;color:var(--ink)}.donut-center small{font-size:12px}
+.legend{min-width:90px;gap:12px}.legend-row,.legend-row span:last-child,.percentage{font-size:13px;color:var(--muted)}.legend-row>span:nth-child(2){max-width:none;white-space:normal;overflow-wrap:anywhere}
+.ranking-heading{padding:26px 0 12px;color:var(--ink);gap:12px;flex-wrap:wrap}.ranking-heading .segmented{margin:0}.ranking-heading button{padding:7px 12px;font-size:13px}
+#ranking{padding:0;background:transparent}.ranking-row{border-bottom:1px solid var(--line);border-radius:0;min-height:76px;gap:10px}.category-name{font-size:14px}.category-amount{font-size:15px;color:var(--ink)}.progress{min-width:30px;background:var(--line);height:5px}.progress-row{gap:6px}
+.stats-error{padding:20px;background:#f8e8e2;border-radius:12px;color:#87351f}.stats-error button{background:#87351f;color:#fff;border-radius:10px;min-height:48px;padding:10px 16px}.stats-error p{margin:0 0 12px}
+#assets .asset-card{background:var(--summary);box-shadow:none;padding:22px 20px;border-radius:16px}#assets .asset-top{font-size:14px;color:#365b43}#assets .asset-top button{min-width:44px;min-height:44px}#assets .asset-total{font-size:34px;color:var(--ink);white-space:normal;overflow-wrap:anywhere;margin:0 0 16px}
+#assets .asset-breakdown{border-color:#bdd1b8;gap:10px}#assets .asset-breakdown>div{font-size:13px;color:#365b43;padding:0}#assets .asset-breakdown>div+div{padding-left:14px;border-color:#bdd1b8}#assets .asset-breakdown b{font-size:18px;white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
+#assets #hide-assets{background:transparent;box-shadow:none;color:var(--ink)}#assets #add-account{font-size:13px;padding:0 12px}
+#account-preferences{margin:24px 0 0;padding:0;background:transparent;border-radius:0;box-shadow:none}.preference-controls{grid-template-columns:1fr;gap:0}
+.preference-controls button{padding:10px 0;min-height:64px;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-size:14px;text-align:left}
+.preference-surface{background:transparent;padding:0;min-height:44px;gap:12px;justify-content:flex-start;white-space:normal}.preference-surface>.account-app-symbol{width:24px;height:24px;flex-basis:24px}.preference-text{flex:1;min-width:0}.preference-text>span{display:block;font-size:12px;color:var(--muted)}.preference-text b{display:block;font-size:14px;overflow-wrap:anywhere;font-weight:600}.preference-surface>i:first-child{color:var(--accent);font-size:20px}.preference-surface>i:last-child{color:var(--muted);font-size:12px}.preference-rule{font-size:13px;color:var(--muted);line-height:1.7;margin:12px 0}
+#assets .account-heading{display:flex;padding:26px 0 10px;color:var(--ink)}#assets .account-heading span:first-child{font-size:16px;font-weight:650}#assets .asset-maintenance{display:block;color:var(--muted);font-size:13px;margin:0 0 8px}
+.reference-account-row{padding:16px 0;background:transparent;border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);margin:0;gap:10px;flex-wrap:wrap}.reference-account-row .account-identity{min-width:90px}.account-identity small{font-size:12px;color:var(--muted)}.reference-account-row>strong{color:var(--ink);font-size:16px}.reference-account-row>i{color:var(--muted)}
+.native-app #manual{padding:16px 20px}.entry-top{margin:0 0 14px;height:auto;min-height:48px}.entry-tabs{width:200px}.manual-body{min-height:0;overflow:visible}
+#manual .manual-amount{padding:16px;background:var(--soft);border-radius:16px;box-shadow:none}#manual .manual-amount .entry-number input,#manual .manual-amount .entry-number>span{font-size:40px;letter-spacing:-.03em;color:var(--ink)}.entry-number input{min-height:54px}
+.manual-merchant-label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:8px}.manual-merchant-label input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;color:var(--ink);font-size:14px;min-height:44px}
+#manual .manual-note{border-color:#cbded0;padding-top:7px}#manual .manual-note input{font-size:14px;color:var(--ink);min-height:36px}
+.field-error{font-size:13px;color:#963724;line-height:1.6;margin:8px 0}input[aria-invalid=true]{outline:2px solid #963724;outline-offset:2px}
+#manual .manual-account-time{gap:8px;margin:12px 0}#manual-account,.manual-date{background:transparent;border:1px solid var(--line);border-radius:10px;box-shadow:none;color:var(--ink);font-size:13px;padding:8px}.manual-date>i{color:var(--muted)}
+.manual-draft-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;flex-shrink:0}.manual-draft-actions button{min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+#manual .entry-import{border-radius:12px;background:transparent;border:1px solid var(--line);padding:9px;margin:0}#manual .entry-import b{font-size:13px;color:var(--ink)}#manual .entry-import small{font-size:12px;color:var(--muted)}#manual .entry-import>button{color:var(--accent)}
+#manual .category-grid{grid-auto-rows:68px;gap:8px;padding:10px 0;min-height:146px;flex:1 0 146px}#manual .category-choice{background:transparent;border:1px solid transparent;border-radius:12px;font-size:12px;color:var(--muted);min-height:64px;gap:5px}#manual .category-choice>span{color:var(--muted);font-size:21px}#manual .category-choice.active{border-color:var(--accent);background:var(--soft);color:var(--accent);box-shadow:none;font-weight:700}#manual .category-choice.active>span{color:var(--accent)}
+#manual .entry-keyboard{gap:7px;grid-auto-rows:48px;margin-top:10px}#manual .entry-keyboard>button{background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:24px;min-height:48px}#manual .entry-keyboard .entry-save{background:var(--accent);color:#fff;font-size:16px;border:0;border-radius:12px}
+#settings .payment-settings{padding:18px;background:var(--soft)}#settings .payment-settings>p,#settings .payment-settings .payment-note{font-size:13px;color:var(--muted)}#settings .payment-app{background:#fff;border-radius:10px;font-size:14px}
+#settings>.shake{background:var(--soft);border-radius:16px;padding:18px 16px 10px;margin-top:18px}#settings .shake h2{color:var(--ink);font-size:20px;max-width:100%}#settings .shake>p{color:var(--muted);font-size:13px;max-width:100%}#settings .shake-illustration{display:none}#settings .steps{background:transparent}#settings .step{color:var(--muted);font-size:13px}#settings .step b{background:var(--accent)}#settings .shake-runtime{color:var(--muted);font-size:13px}
+#settings .account-preferences{padding:0;background:transparent;margin-top:18px}#settings .account-preferences>button{min-height:58px;border-color:var(--line);font-size:15px}#settings .account-preferences i{color:var(--accent)}#settings .account-preferences #engine-provider,#settings .about-app{font-size:13px;color:var(--muted)}
+.switch,.switch[aria-checked=true]{background:var(--accent)}.switch.off,.switch[aria-checked=false]{background:#6b7c70}
+#sheet,#sheet.account-editor-sheet,#sheet.account-picker-sheet,#record-panel.reference-record-panel,#manual-panel{background:var(--page);color:var(--ink);border-radius:16px 16px 0 0}
+.primary,.reference-primary,.account-detail-actions .reference-primary{background:var(--accent);color:#fff;box-shadow:none;border-radius:12px;min-height:48px}.sheet-actions .danger{background:#9d332d;color:#fff;border-radius:12px;min-height:48px;padding:10px 18px}.sheet-row.danger{color:#9d332d}
+.sheet-copy,.sheet-row small,.account-choice small,.transfer-form label,.account-advanced{color:var(--muted);font-size:14px}.account-type-grid button.selected{background:var(--soft);border-color:var(--accent);box-shadow:none}.account-type-grid button{border-radius:12px}.account-choice.selected{background:var(--soft)}
+.reference-record .confirm-card{background:var(--soft)!important;border-radius:16px!important;box-shadow:none}.reference-record,.reference-record .reference-field,.reference-record .record-value,.reference-record .record-select-value{color:var(--ink)}.reference-record .pending{color:var(--accent)}#record-more-entry{color:var(--accent);min-height:52px;border-bottom:1px solid var(--line);font-size:14px}.record-attachment{background:var(--soft);border-radius:12px}#record-original{color:var(--ink);font-size:13px}
+.account-detail-balance{background:var(--soft);border-radius:16px;box-shadow:none}.account-detail-row{background:transparent;border-radius:0;border-bottom:1px solid var(--line)}.account-detail-row small,.account-day,.account-balance-line p,.account-month-totals>div{color:var(--muted);font-size:13px}.account-detail-row>strong.income,.account-month-totals>div+div b{color:var(--accent)}.account-detail-tags>span,.account-identity small{font-size:12px;color:var(--muted)}.account-detail-toolbar [data-account-filter]{color:var(--muted)}.account-detail-toolbar .active{background:var(--accent);color:#fff;text-decoration:underline}.account-detail-footer{background:var(--page)}
+@media(max-width:370px){.native-app .app,.native-app #settings.mobile-active{padding-left:16px;padding-right:16px}.native-app #manual{padding-left:12px;padding-right:12px}.v21-header h1,#assets .v21-header h1{font-size:24px}.home-secondary{gap:10px}.home-secondary strong{font-size:17px}.analysis-card{padding:16px}.donut{width:142px;height:142px;flex-basis:142px}.donut:before{top:26px;bottom:26px;left:26px;right:26px}.stats-chart{gap:12px}.legend-row{font-size:13px}.ranking-row{flex-wrap:wrap}.category-amount{min-width:0}.transaction{gap:8px}.transaction .category-icon{width:36px;height:36px;flex-basis:36px}.transaction .entry-amount{font-size:14px}.entry-subtitle .tag{font-size:12px;margin-left:3px;padding:2px 4px}.record-meta{flex-wrap:wrap;white-space:normal}.record-name{font-size:14px}#manual .manual-amount{padding:12px}#manual .manual-amount .entry-number input,#manual .manual-amount .entry-number>span{font-size:34px}#manual .category-grid{gap:6px}.manual-merchant-label{gap:6px}}
+.large-text .home-secondary{grid-template-columns:1fr}.large-text .transaction,.large-text .reference-account-row{flex-wrap:wrap}.large-text .transaction .entry-amount{margin-left:auto}.large-text .stats-chart{flex-direction:column}.large-text #manual .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;min-height:180px}.large-text #manual .category-choice{min-height:78px}.large-text .manual-account-time{grid-template-columns:1fr!important}.large-text .v21-header{flex-wrap:wrap}.large-text .reference-account-row>strong{white-space:normal;overflow-wrap:anywhere}.large-text .manual-merchant-label{flex-wrap:wrap}.large-text .manual-merchant-label input{flex-basis:100%}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important}.spark-bars i{animation:none}}
+/* Keep the account scope on its own line and both breakdown columns equal. */
+#assets .v21-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+#assets .v21-header>div:first-child{display:contents}
+#assets .v21-header h1{grid-column:1;grid-row:1}
+#assets .v21-header .header-actions{grid-column:2;grid-row:1}
+#assets .v21-header .subtitle{grid-column:1/-1;grid-row:2}
+#assets .asset-breakdown>div{width:auto}
+#account-preferences .preference-controls button{min-height:56px;padding:6px 0}
+#manual .manual-amount{padding:12px 16px}
+#manual .entry-number input{min-height:50px}
+#manual .manual-merchant-label input{min-height:36px}
+#manual .manual-note input{min-height:30px}
+#manual-panel .entry-top{background:var(--page)}
+#manual .entry-import>div{border-left:0}
+
+#ranking-type button{font-size:13px;min-height:44px}
+#settings .chevron,#settings .shake-runtime .chevron{color:var(--muted)}
+#manual .entry-number>button{color:var(--muted);background:transparent}
+#manual input::placeholder{color:var(--muted);opacity:1}
+#assets .asset-top button{color:var(--accent)}
+.filter button{min-height:48px}
+
+#sheet::backdrop,#record-shade.reference-record-shade,#manual-shade{backdrop-filter:none;-webkit-backdrop-filter:none}
+.reference-record .record-attachment{background:var(--soft);border-radius:12px}
+.reference-record #record-original{color:var(--muted);min-height:48px;font-size:13px}
+.reference-record .actions{background:var(--page)}
+.reference-record .actions .primary{background:var(--accent);color:#fff;box-shadow:none;border-radius:12px}
+.reference-record .actions .delete-action{background:transparent;color:#9d332d;box-shadow:none;border-radius:12px;border:1px solid var(--line)}
+.reference-record #note::placeholder{color:var(--muted)}
+.reference-switch[aria-checked=true]:before{background:var(--accent)}
+.reference-record .reference-field>span,.reference-record #bill-reimbursement-editor>span{color:var(--muted)}
+.reference-record .pending{font-size:12px;background:var(--soft)}
+.account-name-field>span,.account-name-field .account-name-count,.account-bank-fields label{font-size:13px;color:var(--muted)}
+.account-advanced summary{font-size:13px;color:var(--muted)}
+.account-detail-tags>span{background:var(--soft)}
+.account-detail-toolbar>button,.account-detail-toolbar [data-account-filter]{font-size:13px}
+#sheet:not(.bill-receipt-screen):not(.capture-viewer){background:var(--page);backdrop-filter:none;-webkit-backdrop-filter:none;border:0}
+#sheet:not(.bill-receipt-screen)::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+#sheet.account-editor-sheet .sheet-heading>button,.account-balance-field>span{color:var(--muted)}
+.transaction .entry-amount{max-width:58%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.reference-account-row>strong{max-width:52%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+#ledger .record-meta .tag{font-size:12px;color:var(--accent)}
+#settings .account-preferences .chevron{color:var(--muted)}
+.account-month-totals>div+div{color:var(--muted)}
+.transaction{grid-template-columns:42px minmax(0,1fr) fit-content(50%) 8px}
+.transaction .entry-amount{max-width:none;justify-self:end}
+.transaction>.category-icon{width:42px;height:42px}
+.large-text .transaction{grid-template-areas:"icon name name arrow" "icon amount amount arrow" "icon meta meta arrow"}
+@media(max-width:370px){.transaction{grid-template-columns:36px minmax(0,1fr) fit-content(50%) 8px}.transaction>.category-icon{width:36px;height:36px}}
+.large-text .donut{width:210px;height:210px;flex-basis:210px}
+.large-text .donut:before{top:28px;bottom:28px;left:28px;right:28px}
+.large-text .donut-center{line-height:1.3;gap:4px}
+.large-text #manual .entry-import>div{min-width:0;flex:1}
+.large-text #manual .entry-import b,.large-text #manual .entry-import small{white-space:normal;overflow-wrap:anywhere}
+#manual #manual-amount[aria-invalid=true]{outline:2px solid #963724;outline-offset:2px}
+#assets .asset-total.long-amount{font-size:22px;letter-spacing:-.03em}
+#ledger .swipe-row{background:var(--page);border-color:var(--line);border-radius:0}
+#ledger .swipe-row>.entry{background:var(--page)}
+.large-text .transaction .record-meta{white-space:normal;flex-wrap:wrap;overflow:visible}
+#manual .entry-keyboard .entry-save{font-size:15px;padding:8px 4px}
+#import{background:var(--page);color:var(--ink)}
+#import .subtitle,#import .scanning,#import .scanner .scan-placeholder,#import .scanner .scan-placeholder b,#import .scanner .scan-placeholder small{color:var(--muted);font-size:13px}
+#import .scanner{background:var(--soft);box-shadow:none;border-radius:16px}
+#import .capture-attachment-copy,#import .card-heading,#import .card-heading .pending,#import .note-row label{color:var(--muted);font-size:13px}
+#import .confirm-card{background:var(--soft);box-shadow:none;border-radius:16px}
+#import #amount::placeholder,#manual .manual-note input::placeholder{color:var(--muted);opacity:1}
+#import .actions .primary{background:var(--accent);color:#fff;box-shadow:none;border-radius:12px}
