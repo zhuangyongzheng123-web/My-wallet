@@ -80,7 +80,7 @@ internal class BillReportController(private val activity:MainActivity) {
             emit("reportExport",failure("这份汇总已过期，请重新生成"));return
         }
         exporting=true
-        activity.uiScope.launch {
+        activity.launchFileOperation {
             emit("reportExport",JSONObject().put("ok",true).put("busy",true).put("message","正在保存 ${format.uppercase()}…"))
             try {
                 withContext(Dispatchers.IO) {

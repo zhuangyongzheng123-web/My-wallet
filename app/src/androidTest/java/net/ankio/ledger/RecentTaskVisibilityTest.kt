@@ -14,6 +14,146 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RecentTaskVisibilityTest {
+    private fun shell(command: String) {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+            .executeShellCommand(command).use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+    }
+
+    private fun waitUntil(message: String, condition: () -> Boolean) {
+        val end = android.os.SystemClock.elapsedRealtime() + 8000
+        while (!condition() && android.os.SystemClock.elapsedRealtime() < end) android.os.SystemClock.sleep(100)
+        assertTrue(message, condition())
+    }
+
+    @Test fun removingUiTaskKeepsAutomaticAccessibilitySessionRunning() {
+        val app = ApplicationProvider.getApplicationContext<LedgerApp>()
+        val policy = RecentTaskVisibility(app); val original = policy.hidden()
+        val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            .getUiAutomation(android.app.UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val resolver = app.contentResolver
+        val oldServices = android.provider.Settings.Secure.getString(resolver, "enabled_accessibility_services")
+        val oldEnabled = android.provider.Settings.Secure.getInt(resolver, "accessibility_enabled", 0)
+        val channels = app.getSharedPreferences("channels", 0)
+        val oldChannels = channels.all.toMap()
+        automation.adoptShellPermissionIdentity("android.permission.WRITE_SECURE_SETTINGS")
+        try {
+            app.channels.setAutoPackage("com.tencent.mm", true); app.channels.setAutomaticEnabled(true)
+            android.provider.Settings.Secure.putString(resolver, "enabled_accessibility_services", net.ankio.ledger.capture.captureServiceComponent(app).flattenToString())
+            android.provider.Settings.Secure.putInt(resolver, "accessibility_enabled", 1)
+            waitUntil("Automatic accessibility session should start") {
+                net.ankio.ledger.capture.ScreenCaptureService.current != null && net.ankio.ledger.capture.CaptureRuntime.running
+            }
+            val service = net.ankio.ledger.capture.ScreenCaptureService.current
+            val configured = channels.all.toMap()
+            val finishFile = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val fileFinished = java.util.concurrent.CountDownLatch(1)
+            lateinit var removedActivity: MainActivity
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                WebUiProbe(scenario).ready()
+                scenario.onActivity {
+                    policy.setHidden(it, true)
+                    removedActivity = it
+                    it.launchFileOperation { finishFile.await(); fileFinished.countDown() }
+                }
+                shell("input keyevent KEYCODE_APP_SWITCH")
+                waitUntil("UI task should be removed") { app.getSystemService(ActivityManager::class.java).appTasks.isEmpty() }
+                waitUntil("UI Activity should finish before checking background work") { removedActivity.isDestroyed }
+                assertSame(service, net.ankio.ledger.capture.ScreenCaptureService.current)
+                assertTrue(net.ankio.ledger.capture.CaptureRuntime.running)
+                assertEquals(configured, channels.all.toMap())
+                finishFile.complete(Unit)
+                assertTrue("In-progress file work must survive UI removal", fileFinished.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            }
+        } finally {
+            net.ankio.ledger.capture.CaptureRuntime.stopSafely()
+            android.provider.Settings.Secure.putString(resolver, "enabled_accessibility_services", oldServices)
+            android.provider.Settings.Secure.putInt(resolver, "accessibility_enabled", oldEnabled)
+            channels.edit().clear().apply {
+                oldChannels.forEach { (key, value) -> when(value) {
+                    is Boolean -> putBoolean(key, value)
+                    is String -> putString(key, value)
+                    is Int -> putInt(key, value)
+                    is Long -> putLong(key, value)
+                    is Float -> putFloat(key, value)
+                    is Set<*> -> putStringSet(key, value.filterIsInstance<String>().toSet())
+                } }
+            }.commit()
+            automation.dropShellPermissionIdentity()
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { policy.setHidden(it, original); policy.clearReturnState() }
+            }
+        }
+    }
+
+    @Test fun realOverviewRemovesHiddenTaskRestoresDraftAndOffKeepsTask() {
+        val app = ApplicationProvider.getApplicationContext<LedgerApp>()
+        val policy = RecentTaskVisibility(app)
+        val original = policy.hidden()
+        val manager = app.getSystemService(ActivityManager::class.java)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val web = WebUiProbe(scenario); web.ready()
+                scenario.onActivity { policy.setHidden(it, true) }
+                web.run("beginManual();document.querySelector('#manual-amount').value='12.34';document.querySelector('#manual-merchant').value='Recents draft';document.querySelector('#manual-note').value='restore me';remember()")
+                shell("input swipe 540 2380 540 1000 1300")
+                waitUntil("Actual Overview must remove the wallet task") { manager.appTasks.isEmpty() }
+                assertNotNull("Save return state before removing task", policy.returnState())
+            }
+            val launcher = Intent.makeMainActivity(ComponentName(app, MainActivity::class.java))
+            ActivityScenario.launch<MainActivity>(launcher).use { scenario ->
+                val web = WebUiProbe(scenario); web.ready()
+                web.await("LedgerUI.getState().manualPanel && document.querySelector('#manual-amount').value==='12.34' && document.querySelector('#manual-merchant').value==='Recents draft' && document.querySelector('#manual-note').value==='restore me'")
+                scenario.onActivity { policy.setHidden(it, false) }
+                var id = -1
+                scenario.onActivity { id = it.taskId }
+                shell("input keyevent KEYCODE_APP_SWITCH")
+                android.os.SystemClock.sleep(1200)
+                assertTrue("Disabled switch must retain current task", manager.appTasks.any { it.taskInfo.taskId == id })
+                assertEquals(0, manager.appTasks.first { it.taskInfo.taskId == id }.taskInfo.baseIntent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+                manager.appTasks.first { it.taskInfo.taskId == id }.moveToFront()
+                web.ready()
+            }
+        } finally {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { policy.setHidden(it, original); policy.clearReturnState() }
+            }
+        }
+    }
+
+    @Test fun notificationShadeAndDocumentPickerDoNotRemoveHiddenTask() {
+        val app = ApplicationProvider.getApplicationContext<LedgerApp>()
+        val policy = RecentTaskVisibility(app)
+        val original = policy.hidden()
+        val manager = app.getSystemService(ActivityManager::class.java)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val web = WebUiProbe(scenario); web.ready()
+                var id = -1
+                scenario.onActivity { policy.setHidden(it, true); id = it.taskId }
+                shell("cmd statusbar expand-notifications")
+                android.os.SystemClock.sleep(700)
+                assertTrue(manager.appTasks.any { it.taskInfo.taskId == id })
+                shell("cmd statusbar collapse")
+                web.ready()
+                scenario.onActivity { it.importImage() }
+                android.os.SystemClock.sleep(800)
+                // Even opening Overview while the picker owns foreground must preserve its caller.
+                shell("input keyevent KEYCODE_APP_SWITCH")
+                android.os.SystemClock.sleep(500)
+                assertTrue(manager.appTasks.any { it.taskInfo.taskId == id })
+                manager.appTasks.first { it.taskInfo.taskId == id }.moveToFront()
+                android.os.SystemClock.sleep(500)
+                shell("input keyevent KEYCODE_BACK")
+                web.ready()
+                assertTrue(manager.appTasks.any { it.taskInfo.taskId == id })
+            }
+        } finally {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { policy.setHidden(it, original) }
+            }
+        }
+    }
+
     @Test fun newDocumentTaskUsesSavedPolicyAndSwitchRestoresEveryAppTask() {
         val app = ApplicationProvider.getApplicationContext<LedgerApp>()
         val policy = RecentTaskVisibility(app)

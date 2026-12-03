@@ -49,7 +49,7 @@ class ExportSaveTest {
                             assertEquals(code==MainActivity.CSV_QIANJI_REQUEST,csv.lineSequence().first().contains("二级分类"))
                             assertTrue(csv.contains("收入"))
                         }
-                        assertEquals("false",web.value("document.querySelector('#sheet').open"))
+                        web.await("!document.querySelector('#sheet').open")
                     } finally { app.contentResolver.delete(uri,null,null) }
                 }
             }

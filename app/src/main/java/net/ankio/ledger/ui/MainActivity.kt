@@ -51,6 +51,54 @@ class MainActivity : Activity() {
     @Volatile private var savedPageState: String? = null
     @Volatile private var previewBytes: ByteArray? = null
     private val localOrigin = "https://appassets.androidplatform.net"
+    private var taskUiStarted = false
+    private var externalActivityInFlight = false
+    private var removingHiddenTask = false
+    private val recentTasksReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_CLOSE_SYSTEM_DIALOGS &&
+                intent.getStringExtra("reason") == "recentapps") removeHiddenTask()
+        }
+    }
+
+    override fun onStart() { super.onStart(); taskUiStarted = true }
+    override fun onStop() { taskUiStarted = false; super.onStop() }
+
+    @Deprecated("Native document and settings round trips")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        super.startActivityForResult(intent, requestCode, options)
+        externalActivityInFlight = true
+    }
+
+    private fun removeHiddenTask() {
+        // Overview can keep the running Activity RESUMED, so lifecycle callbacks alone miss it.
+        if (!taskUiStarted || externalActivityInFlight || removingHiddenTask || isFinishing ||
+            isChangingConfigurations || !recentTaskVisibility.hidden()) return
+        removingHiddenTask = true
+        val remove = {
+            if (recentTaskVisibility.hidden() && !isDestroyed && !isFinishing) {
+                runCatching {
+                    val state = JSONObject().put("pageState", savedPageState)
+                        .put("permissionSetup", permissionSetup.saveState()?.toString())
+                        .put("pendingChannel", pendingChannel?.key).put("pendingRecordId", pendingRecordId)
+                    recentTaskVisibility.saveReturnState(state)
+                    finishAndRemoveTask()
+                }.onFailure {
+                    removingHiddenTask = false
+                    android.util.Log.w("RecentTaskVisibility", "Could not save and remove hidden task", it)
+                    message("界面状态保存失败，请稍后重试隐藏最近任务")
+                }
+            } else removingHiddenTask = false
+        }
+        if (ready) {
+            webView.evaluateJavascript("JSON.stringify(window.LedgerUI&&window.LedgerUI.getState())") { value ->
+                if (value != "null") runCatching { org.json.JSONArray("[$value]").getString(0) }
+                    .getOrNull()?.let { savedPageState = it }
+                remove()
+            }
+        } else remove()
+    }
+
 
     override fun attachBaseContext(newBase: Context) {
         // Native WebView date/time dialogs belong to this Chinese interface,
@@ -66,14 +114,18 @@ class MainActivity : Activity() {
         setTheme(R.style.NativeControlsTheme)
         super.onCreate(savedInstanceState)
         restoreRecentTaskVisibility()
+        androidx.core.content.ContextCompat.registerReceiver(this, recentTasksReceiver,
+            android.content.IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         billReports.restore()
+        val returnState = if (savedInstanceState == null) recentTaskVisibility.returnState() else null
         pendingCaptureRepair=intent.action==net.ankio.ledger.capture.CaptureHealth.REPAIR
         pendingRecordId=savedInstanceState?.getLong("pendingRecordId",0)?.takeIf { it>0 }
+            ?:returnState?.optLong("pendingRecordId",0)?.takeIf { it>0 }
             ?:intent.takeIf { it.action==OPEN_RECORD }?.getLongExtra("recordId",0)?.takeIf { it>0 }
         window.setDecorFitsSystemWindows(false)
-        savedPageState = savedInstanceState?.getString("pageState")
-        pendingChannel = savedInstanceState?.getString("pendingChannel")?.let { key -> ChannelSettings.Channel.entries.firstOrNull { it.key == key } }
-        savedInstanceState?.getString("permissionSetup")?.let { json -> runCatching { permissionSetup.restoreState(JSONObject(json)) } }
+        savedPageState = savedInstanceState?.getString("pageState") ?: returnState?.optString("pageState")?.takeIf { it.isNotBlank() }
+        pendingChannel = (savedInstanceState?.getString("pendingChannel") ?: returnState?.optString("pendingChannel"))?.let { key -> ChannelSettings.Channel.entries.firstOrNull { it.key == key } }
+        (savedInstanceState?.getString("permissionSetup") ?: returnState?.optString("permissionSetup")?.takeIf { it.isNotBlank() })?.let { json -> runCatching { permissionSetup.restoreState(JSONObject(json)) } }
         previewBytes = ledger.importer.previewBytes
         val outer = FrameLayout(this).apply { setBackgroundColor(Color.rgb(248,250,252)) }
         pageHost = outer
@@ -139,6 +191,7 @@ class MainActivity : Activity() {
                     dispatch("fontScale", resources.configuration.fontScale.toString())
                     savedPageState?.let { state -> dispatch("restoreState", state) }
                     savedPageState = null
+                    recentTaskVisibility.clearReturnState()
                     refresh()
                     renderImportState(ledger.importer.state.value)
                     permissionSetup.resume()
@@ -264,6 +317,7 @@ class MainActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
+        externalActivityInFlight = false
         restoreRecentTaskVisibility()
         // Restore a previously enabled listener after an update/process stop. No new consent.
         captureRestoreResumed=true;restoreEnabledCapture(++captureRestoreEpoch)
@@ -327,7 +381,7 @@ class MainActivity : Activity() {
         permissionSetup.saveState()?.let { outState.putString("permissionSetup",it.toString()) }
         super.onSaveInstanceState(outState)
     }
-    override fun onDestroy() { csvPreviewSheet?.dismiss();csvPreviewSheet=null;modelPage?.dismiss(false); uiScope.cancel(); webView.removeJavascriptInterface("LedgerNative"); webView.destroy(); super.onDestroy() }
+    override fun onDestroy() { unregisterReceiver(recentTasksReceiver);csvPreviewSheet?.dismiss();csvPreviewSheet=null;modelPage?.dismiss(false); uiScope.cancel(); webView.removeJavascriptInterface("LedgerNative"); webView.destroy(); super.onDestroy() }
 
     fun importImage() {
         if (ledger.importer.state.value == ImageImportState.Working) { message("正在识别，请稍候"); return }
@@ -348,6 +402,10 @@ class MainActivity : Activity() {
         addCategory(Intent.CATEGORY_OPENABLE)
     }, CSV_IMPORT_REQUEST) }
 
+    // File writes must finish even when the hidden UI task is removed.
+    internal fun launchFileOperation(block: suspend CoroutineScope.() -> Unit) =
+        ledger.scope.launch(Dispatchers.Main.immediate, block = block)
+
     private fun previewBills(document:LedgerCsvImport.Document,preview:LedgerCsvImport.Preview) {
         if(isDestroyed || isFinishing)return
         csvPreviewSheet?.dismiss()
@@ -365,7 +423,7 @@ class MainActivity : Activity() {
         sheet.content.addView(sheet.text("按表头自动匹配字段；重复账单跳过，已有账单不覆盖。账户和图片不从 CSV 导入，识别开关保持当前设置。钱迹模板需为最终人民币金额；零金额退款请用 My wallet 通用 CSV。",12,MintDialog.MUTED).apply { setPadding(0,sheet.dp(16),0,0) })
         if(preview.ready>0)sheet.action("确认导入 ${preview.ready} 笔",true) {
             sheet.dismiss()
-            uiScope.launch {
+            launchFileOperation {
                 dispatch("fileOperation",JSONObject.quote("正在导入账单"))
                 try {
                     val result=withContext(Dispatchers.IO) { ensureActive();LedgerCsvImport.apply(ledger.store,document) }
@@ -391,7 +449,7 @@ class MainActivity : Activity() {
         if (resultCode!=RESULT_OK) return
         val uri=data?.data ?: return
         when(requestCode) {
-            CSV_IMPORT_REQUEST -> uiScope.launch {
+            CSV_IMPORT_REQUEST -> launchFileOperation {
                 dispatch("fileOperation",JSONObject.quote("正在检查 CSV"))
                 try {
                     val result=withContext(Dispatchers.IO) {
@@ -403,7 +461,7 @@ class MainActivity : Activity() {
                 catch(error:Exception) { message(error.message?.take(70) ?: "CSV 无法读取，请检查格式") }
                 finally { dispatch("fileOperation","null") }
             }
-            DIAGNOSTICS_REQUEST -> uiScope.launch {
+            DIAGNOSTICS_REQUEST -> launchFileOperation {
                 try {
                     withContext(Dispatchers.IO) {
                         val json=net.ankio.ledger.data.RecognitionDiagnostics.encode(ledger)
@@ -416,7 +474,7 @@ class MainActivity : Activity() {
                 dispatch("navigate", JSONObject.quote("import"))
                 ledger.importer.start(uri)
             }
-            EXPORT_REQUEST,CSV_GENERAL_REQUEST,CSV_QIANJI_REQUEST -> uiScope.launch {
+            EXPORT_REQUEST,CSV_GENERAL_REQUEST,CSV_QIANJI_REQUEST -> launchFileOperation {
                 dispatch("fileOperation",JSONObject.quote(if(requestCode==EXPORT_REQUEST)"正在生成完整备份" else "正在导出全部账单"))
                 try {
                     val result=withContext(Dispatchers.IO) {
@@ -435,7 +493,7 @@ class MainActivity : Activity() {
                 catch(_:Exception) { message("导出失败，请检查文件位置或可用空间") }
                 finally { dispatch("fileOperation", "null") }
             }
-            RESTORE_REQUEST -> MintDialog.confirm(this,"恢复本地备份？","将合并备份中的账单、账户、分类及识别截图。已有账单不会覆盖；采集保持暂停，系统授权需要重新确认。旧版备份可能没有截图。","恢复") { uiScope.launch {
+            RESTORE_REQUEST -> MintDialog.confirm(this,"恢复本地备份？","将合并备份中的账单、账户、分类及识别截图。已有账单不会覆盖；采集保持暂停，系统授权需要重新确认。旧版备份可能没有截图。","恢复") { launchFileOperation {
                     dispatch("fileOperation",JSONObject.quote("正在校验并恢复备份"))
                     try {
                         val count=withContext(Dispatchers.IO) {

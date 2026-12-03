@@ -3,11 +3,21 @@ package net.ankio.ledger.ui
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
+import org.json.JSONObject
 
-/** Own app tasks only; never removes a task or changes the launcher/service components. */
+/** Own app task policy and UI return state; launcher/service components stay enabled. */
 internal class RecentTaskVisibility(context: Context) {
     private val preferences = context.getSharedPreferences("recent_task_visibility", Context.MODE_PRIVATE)
     fun hidden(): Boolean = preferences.getBoolean("hidden", false)
+
+    fun saveReturnState(state: JSONObject) {
+        check(preferences.edit().putString("returnState", state.toString()).commit()) { "界面状态保存失败" }
+    }
+
+    fun returnState(): JSONObject? = if (hidden()) preferences.getString("returnState", null)
+        ?.let { runCatching { JSONObject(it) }.getOrNull() } else null
+
+    fun clearReturnState() { preferences.edit().remove("returnState").apply() }
 
     fun apply(activity: Activity, hidden: Boolean = hidden()) {
         val tasks = activity.getSystemService(ActivityManager::class.java).appTasks
