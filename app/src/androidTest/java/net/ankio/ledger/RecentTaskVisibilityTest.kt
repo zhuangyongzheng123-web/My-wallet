@@ -57,7 +57,10 @@ class RecentTaskVisibilityTest {
                 }
                 shell("input keyevent KEYCODE_APP_SWITCH")
                 waitUntil("UI task should be removed") { app.getSystemService(ActivityManager::class.java).appTasks.isEmpty() }
-                waitUntil("UI Activity should finish before checking background work") { removedActivity.isDestroyed }
+                // Task removal can defer destruction until the launcher finishes its transition.
+                // Complete Activity teardown explicitly before asserting the file job outlives it.
+                scenario.close()
+                assertTrue(removedActivity.isDestroyed)
                 assertSame(service, net.ankio.ledger.capture.ScreenCaptureService.current)
                 assertTrue(net.ankio.ledger.capture.CaptureRuntime.running)
                 assertEquals(configured, channels.all.toMap())
