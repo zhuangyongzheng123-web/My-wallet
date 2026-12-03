@@ -46,6 +46,7 @@ class MainActivity : Activity() {
     private var pendingRecordId:Long?=null
     private var pendingChannel: ChannelSettings.Channel? = null
     internal val permissionSetup by lazy { PermissionSetupController(this) }
+    internal val recentTaskVisibility by lazy { RecentTaskVisibility(this) }
     internal val billReports by lazy { BillReportController(this) }
     @Volatile private var savedPageState: String? = null
     @Volatile private var previewBytes: ByteArray? = null
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.NativeControlsTheme)
         super.onCreate(savedInstanceState)
+        restoreRecentTaskVisibility()
         billReports.restore()
         pendingCaptureRepair=intent.action==net.ankio.ledger.capture.CaptureHealth.REPAIR
         pendingRecordId=savedInstanceState?.getLong("pendingRecordId",0)?.takeIf { it>0 }
@@ -262,6 +264,7 @@ class MainActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
+        restoreRecentTaskVisibility()
         // Restore a previously enabled listener after an update/process stop. No new consent.
         captureRestoreResumed=true;restoreEnabledCapture(++captureRestoreEpoch)
         if(ledger.executionLog.active())ledger.executionLog.event("system","permissions","activity_resumed",net.ankio.ledger.data.RecognitionDiagnostics.permissions(ledger))
@@ -273,6 +276,13 @@ class MainActivity : Activity() {
         }
         if (::webView.isInitialized) { webView.onResume(); refresh();permissionSetup.resume();resumeCaptureRepair() }
     }
+    private fun restoreRecentTaskVisibility() {
+        runCatching { recentTaskVisibility.apply(this) }.onFailure {
+            android.util.Log.w("RecentTaskVisibility", "Could not apply saved task visibility", it)
+            Toast.makeText(this, "最近任务显示设置未能应用，请在“我的”中重试", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onNewIntent(intent:Intent) {
         super.onNewIntent(intent);setIntent(intent)
         if(intent.action==net.ankio.ledger.capture.CaptureHealth.REPAIR) { pendingCaptureRepair=true;resumeCaptureRepair() }
