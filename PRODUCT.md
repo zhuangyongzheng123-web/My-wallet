@@ -1,4 +1,4 @@
-# Product
+# Product — My wallet
 
 <!-- impeccable:product-schema 1 -->
 
@@ -44,12 +44,12 @@ web
 - 依赖无障碍服务读页面，需要用户在系统里授权；不 Root、不 Hook、不监听短信和通知。
 - 界面固定中文，不随系统语言切换（`bundle { language { enableSplit = false } }`）。
 - 识别在后台串行执行，排队只保留压缩数据，换取更低的内存驻留。
-- 未决定：是否改名 / 换包名；是否长期跟着上游升级；是否引入任何联网能力。这些不写死，后续由本人决定。
+- 当前产品名为 My wallet；保留 net.ankio.ledger 包名、备份格式与识别服务组件以兼容现有数据。是否长期跟着上游升级、是否引入联网能力尚未决定。
 
 ## Brand Commitments
 
-- 上游名称「花有谱 · Huayoupu」、标语「少点手动，收支有谱。」、图标 `.github/branding/huayoupu-icon.png` 均为上游资产，按 GPL-3.0-only 与 `NOTICE.md` 保留归属。
-- 自用改造是否沿用上游名字与图标尚未决定。
+- 自 2026-12-03 起，产品名称统一为 My wallet。新图标为深绿底、浅绿钱包与 M 标记，矢量母版见 `.github/branding/my-wallet-icon.svg`，Android 使用原生矢量资源。
+- 上游名称「花有谱 · Huayoupu」及其图标保留来源记录，旧图归档在 `.github/branding/upstream/`，许可与署名见 `NOTICE.md`。
 - 语气沿用上游：中文、口语、具体，说清"能记什么、不能记什么"，不夸大识别准确率。
 
 ## Evidence on Hand

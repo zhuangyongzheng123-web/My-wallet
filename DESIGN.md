@@ -1,5 +1,5 @@
 ---
-name: 花有谱 · Huayoupu
+name: My wallet
 description: B「日常收支」· 固定中文的 Android 本地账本界面
 colors:
   primary: "#236848"
@@ -101,13 +101,13 @@ components:
     textColor: "{colors.primary}"
 ---
 
-# Design System: 花有谱 · Huayoupu
+# Design System: My wallet
 
 ## Overview
 
 **Creative North Star: "日常收支 · The Everyday Ledger"**
 
-B「日常收支」以浅绿纸面、深绿文字和开放的单线列表，呈现一个可以随手翻阅、逐笔核对的家庭账本。主金额、商户、月份和账户各有清楚的位置；淡色汇总面承接整月信息，深绿操作帮助继续记账和查看。保留「花有谱 · Huayoupu」现有名称与归属。
+B「日常收支」以浅绿纸面、深绿文字和开放的单线列表，呈现一个可以随手翻阅、逐笔核对的家庭账本。主金额、商户、月份和账户各有清楚的位置；淡色汇总面承接整月信息，深绿操作帮助继续记账和查看。产品名称为「My wallet」，上游来源与归属见 NOTICE.md。
 
 界面服务固定中文的 Android WebView，本地字体与本地图标随包使用；账单与凭证来自本机。层次主要由留白、底色和分隔线建立，底部面板容纳补记、详情和选择；不把浏览器演示数字写成产品事实。主页面与常用面板采用 B 主题，较早的专用表单仍有自己的字号、圆角与聚焦规则，新增界面按实际角色复用。
 
@@ -235,3 +235,7 @@ Android WebView 中使用单列纵向滚动。常规主页面留白为上（26px
 - **Don't** 把某个页面金额的字号、卡片圆角或触点尺寸推成所有组件的统一数值。
 - **Don't** 引入联网字体、图片或外部服务来实现视觉效果。
 - **Don't** 把演示金额、识别准确率或尚未验证的原生表现写成产品承诺。
+
+## Application Identity
+
+产品名为 My wallet。启动图标使用深绿底（#173E31）、浅绿钱包（#E5F0DC）、M 标记与叶绿搭扣（#B7D69A），矢量母版见 `.github/branding/my-wallet-icon.svg`；Android 提供自适应、单色主题与通知图标。旧品牌素材仅在 upstream 归档与来源说明中保留。

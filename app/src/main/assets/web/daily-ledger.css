@@ -152,3 +152,9 @@ h1,h2,h3{color:var(--ink);letter-spacing:0}
 #import .confirm-card{background:var(--soft);box-shadow:none;border-radius:16px}
 #import #amount::placeholder,#manual .manual-note input::placeholder{color:var(--muted);opacity:1}
 #import .actions .primary{background:var(--accent);color:#fff;box-shadow:none;border-radius:12px}
+#sheet.account-picker-sheet{padding:0}
+.account-picker-sheet .account-choice{height:auto;min-height:64px;border-radius:0;border-bottom:1px solid var(--line);padding:12px 4px;align-items:center}
+.account-picker-sheet .account-choice b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.5}
+.account-picker-sheet .account-choice small{white-space:normal;overflow-wrap:anywhere}
+.account-picker-sheet .account-choice.selected{border-radius:12px}
+.account-picker-sheet .account-picker>.sheet-copy{margin:0;padding:16px 4px;line-height:1.8;white-space:normal;overflow-wrap:anywhere}

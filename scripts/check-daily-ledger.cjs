@@ -94,6 +94,17 @@ if(require.main===module)(async()=>{
  await page.evaluate(()=>{closeSheet(false);draft.history=[];previewUrl='';RecordExperience.render()});assert.match(await page.locator('#record-original').textContent(),/无原始截图或已清理/);
  await page.evaluate(()=>{cancelEditor(true);go('assets');AccountExperience.open(1)});await page.locator('#account-overflow').click();await page.locator('#account-delete-action').click();assert.equal(await page.locator('#account-delete-confirm').getAttribute('class'),'danger');
  await page.evaluate(()=>{closeSheet(false);fixture.transfers=[{kind:'transfer',uid:'transfer-test',direction:'OUT',toName:'信用卡',amountCents:1000,occurredAt:Date.now(),category:'转账'}];AccountExperience.renderDetail()});await page.locator('[data-transfer-uid]').click();await page.locator('#transfer-delete').click();assert.equal(await page.locator('#transfer-delete-confirm').getAttribute('class'),'danger');await page.locator('#sheet-content button').filter({hasText:'取消'}).click();assert.equal(await page.evaluate(()=>fixture.transfers.length),1);assert.deepEqual(errors,[]);console.log('PASS F1–F7, F9–F14: full-month totals, net assets, stats errors/empty/retry, complete draft restore, save errors/duplicate/fallback, income originals, supplement, danger confirmation');
+ for(const width of [320,390])for(const channel of ['common','wechat','alipay']){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>{closeSheet(false);fixture.accounts=[];refresh();go('assets')});await page.locator(`[data-preference="${channel}"]`).click();
+  assert.equal(await page.locator('#sheet .ui-scroll').count(),0);
+  assert(await page.locator('#sheet .sheet-copy').evaluate(e=>{const r=e.getBoundingClientRect(),p=e.closest('#sheet-content').getBoundingClientRect();return r.height>=parseFloat(getComputedStyle(e).lineHeight)&&r.top>=p.top&&r.bottom<=p.bottom}),'Empty-account hint must be fully visible');await capture(page,`account-picker-${channel}-empty-${width}`);
+  await page.evaluate(()=>{closeSheet(false);fixture.accounts=Array.from({length:18},(_,i)=>({id:i+1,uid:'list-'+i,name:'家庭日常开支与储蓄专用的完整长账户名称 '+i,kind:'cash',type:'ASSET',amountCents:10000}));refresh();go('assets')});await page.locator(`[data-preference="${channel}"]`).click();
+  assert.equal(await page.locator('#sheet [data-account-uid]').count(),channel==='common'?18:19);assert.equal(await page.locator('#sheet .ui-scroll').count(),0);
+  assert(await page.locator('.account-choice b').first().evaluate(e=>getComputedStyle(e).whiteSpace==='normal'&&e.scrollWidth<=e.clientWidth));
+  await capture(page,`account-picker-${channel}-list-${width}`);await page.locator('[data-account-uid="list-17"]').scrollIntoViewIfNeeded();await page.locator('[data-account-uid="list-17"]').click();assert.deepEqual(await page.evaluate(()=>fixture.preferences.at(-1)),{channel,uid:'list-17'});
+ }
+ console.log('PASS account picker: complete empty hint, wrapping list rows, no nested custom scrollbar, final account selectable');
  await page.close();
  // Render every primary screen at the approved mobile widths, with synthetic fixtures.
  for(const width of [320,360,390,430]){
