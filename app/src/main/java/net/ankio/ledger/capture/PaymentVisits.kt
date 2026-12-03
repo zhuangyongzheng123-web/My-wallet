@@ -32,7 +32,7 @@ internal class PaymentVisits(context:Context,name:String="payment_visits") {
             if(page.editable || page.texts.any { text -> listOf("确认付款","确认支付","请输入支付密码","请输入付款密码").any(text::contains) })begin(page.packageName)
             return null
         }
-        if(match.transactionId!=null)return match
+        if(match.transactionId!=null || match.direction==net.ankio.ledger.core.Direction.INCOME)return match
         val window="${page.windowId}|${page.activity}"
         val previous=preferences.getString("${page.packageName}.result",null)
         if(preferences.getBoolean("${page.packageName}.navigation",false) && previous!=null && previous!=window)begin(page.packageName)
