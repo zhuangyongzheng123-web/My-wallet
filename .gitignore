@@ -29,7 +29,15 @@ __pycache__/
 .env
 .env.*
 !.env.example
-.impeccable/
+# Impeccable: design assets (PRODUCT.md, DESIGN.md, config.json, surfaces/,
+# design.json, live/config.json) stay in version control; local runtime state
+# and per-developer overrides do not. questions/, mocks/, review/ and critique
+# snapshots ignore themselves via .gitignore files the tool writes.
+.impeccable/config.local.json
+.impeccable/reference/
+.impeccable/live/sessions/
+.impeccable/live/inject-journal.json
+.impeccable/live/roots.json
 .taste-skill/
 .vscode/
 .DS_Store
