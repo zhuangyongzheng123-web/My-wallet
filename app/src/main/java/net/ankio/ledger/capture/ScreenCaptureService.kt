@@ -261,7 +261,6 @@ open class ScreenCaptureService:AccessibilityService() {
                 if(!safe || !allowed() || currentTarget(pkg,target.id)==null)throw PrivacyBlocked()
                 task=ledger.tasks.create(Source.OCR,if(automatic)"payment_auto:$pkg" else "shake:$pkg")
                 if(automatic)ledger.tasks.diagnose(task,"payment_identity","payment_page:$paymentBoot:${page!!.eventIdentity}")
-                if(automatic)ledger.tasks.diagnose(task,"payment_direction",page!!.direction.name)
                 ledger.tasks.diagnose(task,"trigger",(if(automatic)"payment_auto; " else "")+trigger.details(startAtMs))
                 ledger.changed()
                 ledger.tasks.diagnose(task,"stage","screenshot")

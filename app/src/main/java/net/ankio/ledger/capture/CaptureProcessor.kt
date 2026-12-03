@@ -23,15 +23,8 @@ class CaptureProcessor(private val app: LedgerApp, private val client: OcrClient
     private suspend fun recognize(image:ByteArray,taskId:Long?,origin:String,guard:()->Boolean):net.ankio.ledger.ocr.RecognitionResult {
         val prepared:(ByteArray)->Unit={ bytes -> taskId?.let { app.tasks.prepared(it,bytes);app.changed() } }
         val liveAt=taskId?.let(app.tasks::livePaymentAt)
-        val automatic=taskId?.let(app.tasks::automatic)?:false
-        val expected=if(automatic)app.tasks.paymentDirection(taskId!!) else null
-        val expenseOnly=automatic && expected==net.ankio.ledger.core.Direction.EXPENSE
-        val result=client.recognizePrepared(image,onPrepared=prepared,stillAllowed=guard,livePaymentAt=liveAt,expenseOnly=expenseOnly,origin=origin)
-        if(expected==net.ankio.ledger.core.Direction.INCOME && (result.bill?.direction!=expected ||
-            result.bill?.timeExplicit!=true ||
-            net.ankio.ledger.core.WechatIncomingTransfer.identity(result.rawText,result.bill?.amountCents?:0)==null))
-            return result.copy(bill=null,skipReason="未确认微信收款成功，暂不记账")
-        return result
+        val expenseOnly=taskId?.let(app.tasks::automatic)?:false
+        return client.recognizePrepared(image,onPrepared=prepared,stillAllowed=guard,livePaymentAt=liveAt,expenseOnly=expenseOnly,origin=origin)
     }
 
     private fun recordedMessage(cents:Long?)=if(cents==null)"已记账" else "已记账 ¥${net.ankio.ledger.core.Money.display(cents)}"
