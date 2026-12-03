@@ -115,3 +115,5 @@
 }
 
 @media(max-width:360px){#settings .shake>p,.large-text #settings .shake>p{max-width:calc(100% - 80px)}}
+
+#settings>.recents-preference{padding:18px;margin-top:14px;flex:0 0 auto}.recents-preference-row{display:flex;align-items:center;gap:16px}.recents-preference .setting-copy{flex:1;min-width:0}.recents-preference h2{font-size:15px;line-height:1.5;margin:0 0 6px}.recents-preference p{font-size:12px;line-height:1.7;margin:0;color:var(--muted)}.recents-preference .switch{flex-shrink:0}

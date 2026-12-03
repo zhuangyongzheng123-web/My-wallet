@@ -339,6 +339,12 @@
      <button id="backup"><i aria-hidden="true" class="fa-solid fa-folder-open"></i><b>账单与备份</b><span class="chevron">›</span></button>
      <button class="privacy-banner" onclick="privacy()"><i aria-hidden="true" class="fa-solid fa-shield-halved"></i><b>数据与隐私</b><span class="chevron">›</span></button>
     </section>
+    <section class="card recents-preference" aria-label="最近任务显示">
+     <div class="recents-preference-row">
+      <div class="setting-copy"><h2 id="recents-title">从最近任务列表隐藏</h2><p id="recents-description">开启后不显示在最近任务列表中，仍可从桌面图标打开。</p></div>
+      <button id="hide-from-recents" type="button" class="switch" role="switch" aria-checked="false" aria-label="从最近任务列表隐藏" aria-describedby="recents-description"></button>
+     </div>
+    </section>
     <button class="about-app" onclick="about()">关于 My wallet</button>
     <nav aria-label="主导航" class="bottom-nav">
      <button aria-label="首页" class="nav-item" onclick="go('ledger')">
