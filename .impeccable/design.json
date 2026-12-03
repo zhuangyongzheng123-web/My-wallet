@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: 花有谱 · Huayoupu",
+  "extensions": {
+    "colorMeta": {
+      "mint": {
+        "role": "primary",
+        "displayName": "安心薄荷 Mint",
+        "canonical": "#279e80",
+        "tonalRamp": ["#194338", "#1c735d", "#269b7e", "#2fc09c", "#4bd3b0", "#7cdfc6", "#adebdb", "#e4f1ee"]
+      },
+      "mint-deep": {
+        "role": "primary",
+        "displayName": "深薄荷 Mint Deep",
+        "canonical": "#238f76",
+        "tonalRamp": ["#194339", "#1c735f", "#269c80", "#2fc19f", "#4bd3b3", "#7cdfc8", "#adebdd", "#e4f1ee"]
+      },
+      "mint-bright": {
+        "role": "primary",
+        "displayName": "亮薄荷 Mint Bright",
+        "canonical": "#41b99a",
+        "tonalRamp": ["#1a3f35", "#1f6f5c", "#2a9a80", "#35c4a4", "#57d3b8", "#85dfca", "#b3ebde", "#e6f2ef"]
+      },
+      "mint-wash": {
+        "role": "primary",
+        "displayName": "薄荷洗 Mint Wash",
+        "canonical": "#e1f3ee",
+        "tonalRamp": ["#1f3d34", "#296655", "#378a73", "#44ab8f", "#5fbfa4", "#8ad0bd", "#b6e2d6", "#e6efed"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨 Ink",
+        "canonical": "#101421",
+        "tonalRamp": ["#22283a", "#2f3a60", "#3f4f83", "#4e62a1", "#687ab6", "#919eca", "#bac3de", "#e7e9ee"]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "软墨 Ink Soft",
+        "canonical": "#25313d",
+        "tonalRamp": ["#252e36", "#364759", "#496179", "#5a7895", "#738faa", "#99adc1", "#c0ccd8", "#e8ebed"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "次级灰 Muted",
+        "canonical": "#818ba0",
+        "tonalRamp": ["#292c33", "#3d4451", "#535c6e", "#677289", "#7f899f", "#a2a9b9", "#c5c9d3", "#e9eaec"]
+      },
+      "muted-soft": {
+        "role": "neutral",
+        "displayName": "浅灰 Muted Soft",
+        "canonical": "#8791a5",
+        "tonalRamp": ["#2a2d34", "#3e4653", "#5a6474", "#74809a", "#8d99ad", "#b0b8c6", "#ccd1da", "#eaebee"]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "页面底 Page",
+        "canonical": "#f4f6fa",
+        "tonalRamp": ["#212a3b", "#2d3e62", "#3d5585", "#4b69a5", "#6581b9", "#8fa3cc", "#b9c6df", "#e6e9ef"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "分隔 Line",
+        "canonical": "#edf1f4",
+        "tonalRamp": ["#262f36", "#364a59", "#4a6478", "#5b7c95", "#7493aa", "#9ab0c1", "#c0ced8", "#e8ebed"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "危险红 Danger",
+        "canonical": "#c74754",
+        "tonalRamp": ["#401c1f", "#6d2129", "#952d38", "#b83845", "#cb535f", "#d9828b", "#e7b1b6", "#f1e5e6"]
+      },
+      "info": {
+        "role": "secondary",
+        "displayName": "信息蓝 Info",
+        "canonical": "#3269ff",
+        "tonalRamp": ["#0b1e50", "#00268f", "#0034c2", "#0040f0", "#1f5bff", "#5c88ff", "#99b4ff", "#dfe5f6"]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "提示橙 Amber",
+        "canonical": "#f88a28",
+        "tonalRamp": ["#4e2c0e", "#8a4405", "#bc5c06", "#e87108", "#f88926", "#faa961", "#fcc99c", "#f5eae0"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "资产总额与记账结果大金额，全屏最大字。" },
+      "headline": { "displayName": "Headline", "purpose": "页面标题，800 字重 + 1px 字距。" },
+      "title": { "displayName": "Title", "purpose": "抽屉与导入页标题，卡片标题。" },
+      "body": { "displayName": "Body", "purpose": "行内正文、设置说明、商户名。" },
+      "label": { "displayName": "Label", "purpose": "时间、分类、计数等元信息与胶囊标签。" },
+      "caption": { "displayName": "Caption", "purpose": "脚注与说明性小字。" }
+    },
+    "shadows": [
+      { "name": "fab-lift", "value": "0 7px 15px #318c7938", "purpose": "中央记一笔按钮的悬浮。" },
+      { "name": "nav-glow", "value": "0 -8px 25px rgba(239,243,249,.22)", "purpose": "底部导航与内容之间的分界光晕。" },
+      { "name": "undo-bar", "value": "0 6px 22px #163b3020", "purpose": "删除后的底部撤销条。" },
+      { "name": "popover", "value": "0 6px 24px #294d4033", "purpose": "统计筛选与下拉面板。" },
+      { "name": "account-card", "value": "0 5px 18px #345e5210", "purpose": "资产页账户卡唯一的立体感。" },
+      { "name": "focus-ring", "value": "0 0 0 2px #279e8010", "purpose": "输入聚焦柔光。" },
+      { "name": "error-ring", "value": "0 0 0 2px #d5727d", "purpose": "校验失败字段。" }
+    ],
+    "motion": [
+      { "name": "state-fast", "value": "160ms ease", "purpose": "背景色与阴影的状态过渡。" },
+      { "name": "state-base", "value": "200ms ease", "purpose": "开关、颜色等默认过渡。" },
+      { "name": "state-color", "value": "180ms ease", "purpose": "文字色与阴影。" },
+      { "name": "press", "value": "100ms ease", "purpose": "按下的亮度/透明度反馈。" },
+      { "name": "swipe-row", "value": "220ms cubic-bezier(.2,.8,.2,1)", "purpose": "左滑露出删除区。" },
+      { "name": "surface-morph", "value": "420ms cubic-bezier(.2,.8,.2,1)", "purpose": "记账面板展开与收起。" },
+      { "name": "spinner", "value": "800ms linear", "purpose": "识别中旋转指示。" }
+    ],
+    "breakpoints": [
+      { "name": "tight", "value": "350px" },
+      { "name": "narrow", "value": "360px" },
+      { "name": "compact", "value": "380px" },
+      { "name": "container", "value": "560px" },
+      { "name": "container-landscape", "value": "700px" },
+      { "name": "tall-categories", "value": "820px (min-height)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "记一笔、保存、确认等主操作；薄荷渐变 + 白字胶囊。",
+      "html": "<button class=\"ds-btn-primary\">保存这笔</button>",
+      "css": ".ds-btn-primary { background: linear-gradient(120deg, #41b99a, #2aa889); color: #fff; border: 0; border-radius: 25px; padding: 15px 12px; min-height: 48px; font-family: Arial, \"Noto Sans SC\", sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: filter 100ms ease; } .ds-btn-primary:active { filter: brightness(.96); } .ds-btn-primary:focus-visible { outline: 2px solid #28a98b; outline-offset: 3px; } .ds-btn-primary:disabled { opacity: .45; cursor: default; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "与主操作并排的取消/次要动作。",
+      "html": "<button class=\"ds-btn-secondary\">取消</button>",
+      "css": ".ds-btn-secondary { background: #edf1f6; color: #25313d; border: 0; border-radius: 25px; padding: 15px 12px; min-height: 48px; font-family: Arial, \"Noto Sans SC\", sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 160ms ease; } .ds-btn-secondary:active { filter: brightness(.96); } .ds-btn-secondary:focus-visible { outline: 2px solid #28a98b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Inline Delete Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "记账详情里的删除：白底红字红描边，不用整块红。",
+      "html": "<button class=\"ds-btn-delete\">删除这笔账单</button>",
+      "css": ".ds-btn-delete { display: block; width: 100%; min-height: 48px; padding: 12px; background: #fff9fa; color: #b54454; border: 1px solid #efdae0; border-radius: 16px; font-family: Arial, \"Noto Sans SC\", sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; } .ds-btn-delete:active { filter: brightness(.97); } .ds-btn-delete:focus-visible { outline: 2px solid #28a98b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Category Icon",
+      "kind": "custom",
+      "description": "36–49px 圆形双色渐变图标；商户 Logo 用白底内缩版本。",
+      "html": "<span class=\"ds-cat-icon\"><i class=\"ds-cat-glyph\">餐</i></span>",
+      "css": ".ds-cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #59bda4, #238f76); color: #fff; font-size: 19px; font-weight: 600; line-height: 1; overflow: hidden; } .ds-cat-glyph { font-style: normal; }"
+    },
+    {
+      "name": "Transaction Row",
+      "kind": "card",
+      "refersTo": "transaction-row",
+      "description": "账本主列表行：图标、名称、元信息、等宽金额。",
+      "html": "<div class=\"ds-tx\"><span class=\"ds-tx-icon\">餐</span><div class=\"ds-tx-main\"><b>沙县小吃</b><small>12:40 · 餐饮</small></div><span class=\"ds-tx-amount\">-¥18.00</span></div>",
+      "css": ".ds-tx { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 64px; padding: 10px 0; border-bottom: 1px solid #edf1f4; background: #fff; font-family: Arial, \"Noto Sans SC\", sans-serif; } .ds-tx-icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #59bda4, #238f76); color: #fff; font-size: 16px; font-weight: 600; } .ds-tx-main { min-width: 0; } .ds-tx-main b { display: block; font-size: 15px; font-weight: 500; color: #101421; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-tx-main small { display: block; margin-top: 4px; font-size: 12px; color: #818ba0; } .ds-tx-amount { font-size: 17px; font-weight: 500; color: #101421; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Summary Card",
+      "kind": "card",
+      "refersTo": "summary-card",
+      "description": "首页余额摘要：薄荷洗底、三档金额、迷你柱状图。",
+      "html": "<section class=\"ds-summary\"><div><div class=\"ds-summary-label\">本月支出</div><div class=\"ds-summary-amount\">¥2,486<small>.50</small></div><div class=\"ds-summary-note\">预算还剩 34%</div></div><div class=\"ds-summary-bars\"><i></i><i></i><i></i><i></i></div></section>",
+      "css": ".ds-summary { display: flex; justify-content: space-between; height: 128px; padding: 18px 20px; background: #e3f3ef; border-radius: 20px; font-family: Arial, \"Noto Sans SC\", sans-serif; } .ds-summary-label { margin-bottom: 8px; font-size: 15px; color: #798a96; } .ds-summary-amount { font-size: 33px; font-weight: 700; color: #101421; letter-spacing: -.7px; font-variant-numeric: tabular-nums; } .ds-summary-amount small { font-size: 24px; } .ds-summary-note { margin-top: 5px; font-size: 13px; color: #7c929b; } .ds-summary-bars { display: flex; align-items: flex-end; gap: 7px; height: 58px; margin-bottom: 13px; } .ds-summary-bars i { width: 5px; height: 70%; background: #91c8ba; border-radius: 4px; } .ds-summary-bars i:nth-child(3n) { background: #36a78e; }"
+    },
+    {
+      "name": "Bottom Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "底部导航单个入口：22px 图标 + 10–11px 文字。",
+      "html": "<button class=\"ds-nav-item\" aria-current=\"page\"><i class=\"ds-nav-glyph\">◉</i><span>账本</span></button>",
+      "css": ".ds-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; border: 0; background: none; color: #279e80; font-family: Arial, \"Noto Sans SC\", sans-serif; font-size: 11px; font-weight: 500; line-height: 1.3; cursor: pointer; } .ds-nav-glyph { font-style: normal; font-size: 22px; } .ds-nav-item[aria-current=\"false\"] { color: #818ba0; } .ds-nav-item:focus-visible { outline: 2px solid #28a98b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Source Badge",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "来源与状态胶囊：自动记账 / 摇一摇 / 手动 / 待报销。",
+      "html": "<span class=\"ds-badge\">自动记账</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 2px 7px; border-radius: 13px; background: #e1f3ee; color: #268c76; font-family: Arial, \"Noto Sans SC\", sans-serif; font-size: 10px; font-weight: 500; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "薄荷收支 · The Mint Ledger",
+    "overview": "这套系统的情绪是\"月底翻账不焦虑\"。它不模仿银行，也不装作社交软件：底色是一层极淡的冷灰蓝（#f4f6fa），上面浮着半透明的白卡片，薄荷绿（#279e80）负责传达\"这笔已经记好了、这个月还稳\"。界面把注意力留给数字和商户名，颜色只负责一件事——告诉家人钱是清楚的。\n\n信息密度偏高但层级强硬：标题 31px 起，行内正文回到 15px，元信息压到 11–12px；金额永远比同屏其他字大三档，并且永远等宽对齐。卡片之间几乎不用阴影分隔，靠底色差、1px 弱分隔线和 20px 圆角切出层次。所有控件按单手拇指设计，最小可点区域 44–48px。\n\n这套系统天生是\"机器在替你记账\"的外壳：它必须让一条自动记录看起来可信（来源标签、商户图标、原始截图），也必须让补录和改错足够快（底部抽屉、数字键盘、左滑撤销）。装饰性表达让位给核对效率。",
+    "keyCharacteristics": [
+      "安心薄荷：绿色只用于成功、正向、已入账与预算安全区",
+      "半透明白卡片浮在冷灰蓝底上，20px 圆角，几乎无阴影",
+      "金额等宽对齐，字号跨三档（17 / 33 / 46px）",
+      "单手优先：底部 82px 固定导航 + 中央 FAB，主操作不高于拇指区",
+      "中文口语化文案，系统词能换就换"
+    ],
+    "rules": [
+      { "name": "The Reassurance Rule", "body": "绿色出现的地方必须对应\"钱是清楚的\"这一层含义——已入账、预算安全、正向金额、成功回执。纯装饰、纯强调不要用绿。", "section": "colors" },
+      { "name": "The One Green Intent Rule", "body": "一屏只允许一个绿色主意图：余额卡已经铺了薄荷洗，主按钮就不再抢绿；反向亦然。", "section": "colors" },
+      { "name": "The Tabular Money Rule", "body": "任何金额都带 font-variant-numeric: tabular-nums，且右对齐。数字列不对齐等于账本不可核对。", "section": "typography" },
+      { "name": "The Three-Step Amount Rule", "body": "金额只允许三档：行内 17px、摘要 33px、总额 46px。任何介于其间的金额字号都是意外。", "section": "typography" },
+      { "name": "The Thumb-First Rule", "body": "高频动作（记一笔、切收支、确认保存）必须在屏幕下半部；顶部只放标题、月份与搜索。", "section": "layout" },
+      { "name": "The Flat-Surface Rule", "body": "内容卡片在静止状态下不加阴影。阴影代表\"这层浮在页面上\"，不代表\"这张卡很好看\"。", "section": "elevation" }
+    ],
+    "dos": [
+      "Do 把金额设成三档之一（17 / 33 / 46px）并加 tabular-nums。",
+      "Do 用 20px 圆角卡片 + 1px 弱分隔线建立层次，静止状态不加阴影。",
+      "Do 把绿色留给\"钱是清楚的\"：正向金额、已入账、预算安全、主操作。",
+      "Do 让每个可点元素至少 44px 高，并把主操作放在屏幕下半部。",
+      "Do 用口语中文写按钮和说明（\"记一笔\"、\"这笔没记上？摇一摇\"），不用\"提交/确定\"这类系统词堆叠。"
+    ],
+    "donts": [
+      "Don't 在同一屏放两个绿色主意图（余额卡 + 绿色主按钮同时抢眼）。",
+      "Don't 用阴影表达\"卡片好看\"；阴影只表示层级悬浮。",
+      "Don't 引入外链字体、图标字体包或网络图片；图标用本地字体图标或内联 SVG。",
+      "Don't 用纯红整块表达行内删除；列表里的破坏操作要收敛成白底红字。",
+      "Don't 给金额用非等宽数字、居中对齐或带小数以外的装饰符号。"
+    ]
+  }
+}

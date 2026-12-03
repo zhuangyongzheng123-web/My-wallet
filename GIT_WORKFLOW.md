@@ -9,8 +9,8 @@
 
 | 分支 | 角色 | 谁能写 |
 | --- | --- | --- |
-| `main` | 稳定分支，随时可构建发布 | 只有用户本人（协调者），且只接受 `ui-redesign` 的合并 |
-| `ui-redesign` | UI 改造集成分支 | 协调者合并；Worker 不直接推 |
+| `main` | 稳定分支，随时可构建发布 | 只有用户本人，且只接受 `ui-redesign` 的合并 |
+| `ui-redesign` | UI 改造集成分支 | 协调者（AI）检查后代为合并；Worker 不直接推 |
 | `ui/<task>` | 单个可验证任务的短分支，如 `ui/home-balance-card`、`ui/delete-danger-color` | 该任务的 Worker |
 
 规则：
