@@ -12,7 +12,7 @@ window.MonthlyBudget=(()=>{
   control.classList.toggle('over-budget',!!cents&&over);
   control.classList.toggle('budget-unset',!cents);
   control.querySelector('.budget-label').textContent=cents?`月限额 ¥ ${money(cents)}`:'设置支出限额';
-  control.querySelector('.budget-status').textContent=cents?(over?`已超 ¥ ${money(used-cents)}`:`剩余 ¥ ${money(cents-used)}`):'每月沿用';
+  control.querySelector('.budget-status').textContent=cents?(over?`已超 ¥ ${money(used-cents)}`:`${ratio>=.9?'接近限额 · ':''}剩余 ¥ ${money(cents-used)}`):'每月沿用';
   const meter=control.querySelector('.budget-meter');meter.hidden=!cents;
   meter.setAttribute('aria-valuemax',String(cents||1));meter.setAttribute('aria-valuenow',String(Math.min(used,cents)));
   meter.setAttribute('aria-label',cents?`月限额已用 ${(ratio*100).toFixed(0)}%，${over?'已超支':'剩余'+money(cents-used)+'元'}`:'未设置月限额');

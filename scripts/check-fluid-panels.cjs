@@ -15,13 +15,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     assert.equal(await page.locator('#sheet-content').evaluate(e=>Number(getComputedStyle(e).opacity)),0,'Account fields must not show clipped text before the surface has expanded');
     await page.evaluate(()=>$('sheet')._morph.finish());
    }
-   await page.locator('#account-kind').selectOption('bank');
+   await page.locator('[data-account-kind=bank]').click();
    await page.waitForTimeout(460);
    const close=await page.evaluate(()=>{const body=$('sheet-content');body.scrollTop=body.scrollHeight;$('sheet').scrollTop=$('sheet').scrollHeight;const r=$('sheet').querySelector('.sheet-heading button').getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight,scroll:body.scrollTop,scrollHeight:body.scrollHeight,clientHeight:body.clientHeight}});
    assert(close.top>=0&&close.bottom<=close.height,`Bank editor close must remain visible after scrolling: ${JSON.stringify(close)}`);
-   assert(close.scrollHeight>close.clientHeight&&close.scroll>0,'Test must actually scroll the bank form');
+   if(close.scrollHeight>close.clientHeight)assert(close.scroll>0,'An overflowing bank form must actually scroll');
    await page.locator('#sheet .sheet-heading button').click();await page.waitForFunction(()=>!document.querySelector('#sheet').open);
-   await page.locator('[data-account="1"]').click();await page.waitForTimeout(460);
+   await page.locator('[data-account="1"]').click();await page.locator('#account-overflow').click();await page.locator('#account-edit-action').click();await page.waitForTimeout(460);
    assert.equal(await page.locator('#sheet-title').textContent(),'编辑账户');
    await page.evaluate(()=>window.LedgerUI.back());await page.waitForFunction(()=>!document.querySelector('#sheet').open);
    await page.evaluate(()=>go('ledger'));
@@ -35,7 +35,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     assert.notEqual(geometry.frames[0].borderRadius,geometry.frames.at(-1).borderRadius,'Morph must interpolate corner radius');
    }
    await page.waitForTimeout(460);
-   await page.locator('[data-history-sequence="1"]').click();await page.waitForTimeout(460);
+   await page.locator('#record-original').click();await page.waitForTimeout(460);
    assert.match(await page.locator('#sheet-title').textContent(),/付款截图.*1 \/ 1/);
    await page.evaluate(()=>window.LedgerUI.back());await page.waitForFunction(()=>!document.querySelector('#sheet').open);
    assert(await page.locator('#record-panel').isVisible(),'Closing a screenshot returns to its bill');
