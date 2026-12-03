@@ -122,6 +122,10 @@ if(require.main===module)(async()=>{
   await importer.evaluate(s=>{newDraft();go('import');working=s==='recognizing';importError=s==='error'?'未能识别金额，请重新选择清晰的单笔账单截图':'';updateEditor()},state);
   assert.deepEqual(await importer.evaluate(readability),[]);await capture(importer,`import-${state}-390`);
  }
- await importer.close();console.log('PASS import empty/recognizing/error text and placeholders');
+ const syntheticPreview=path.join(shots,'synthetic-preview.svg');fs.writeFileSync(syntheticPreview,'<svg xmlns="http://www.w3.org/2000/svg" width="90" height="120"><rect width="90" height="120" fill="white"/><text x="12" y="25" font-size="14" fill="#173e31">TEST</text><path d="M12 40h66M12 55h66M12 70h40" stroke="#506b5d" stroke-width="3"/></svg>');
+ await importer.evaluate(url=>{newDraft();draft.recognitionTaskId=77;draft.taskStatus='FAILED';previewUrl=url;go('import');updateEditor()},pathToFileURL(syntheticPreview).href);
+ await importer.waitForFunction(()=>document.querySelector('#capture-preview').naturalWidth>0);
+ assert(await importer.locator('.capture-attachment-copy small').isVisible());assert.deepEqual(await importer.evaluate(readability),[]);await capture(importer,'import-task-preview-390');
+ await importer.close();console.log('PASS import empty/recognizing/error/task-preview text and placeholders');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
