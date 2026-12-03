@@ -4,6 +4,8 @@
 
 历史 GPL 授权保持有效。0.5.62 起曾使用的限制性声明属于历史状态，不限制当前 GPL 授权。项目曾使用「知余记账」「慧铭记账」名称，并曾预览「账小伴」品牌，自 2026-11-04 起正式更名为「花有谱」；改名不改变既有许可、作者署名和用户数据格式。
 
+自 2026-12-03 起，本衍生项目使用 **My wallet** 名称，基于花有谱 v0.5.114 源码维护。更名不改变上游 GPL 授权、作者署名、第三方许可与用户数据格式。
+
 ## 历史参考记录
 
 早期版本曾复用或参考 [AutoAccountingOrg/AutoAccounting](https://github.com/AutoAccountingOrg/AutoAccounting) 的 OCR 封装和远程配置实现；相应业务实现后来已移除或替换，当前应用不以该项目作为运行依赖。此处仅记录历史来源，不表示当前业务代码仍复用其实现。核查基线为 `34b38f82ca9ad6d7905c715c66891977f8809c88`；原有授权与第三方权利保持有效。
@@ -41,7 +43,8 @@ Gradle Wrapper 使用 Apache-2.0；Release 网页构建工具 javascript-obfusca
 - Font Awesome 来自 [FortAwesome/Font-Awesome 6.5.2](https://github.com/FortAwesome/Font-Awesome/tree/6.5.2)，完整许可在 `app/src/main/assets/web/vendor/LICENSE.txt`，不删除署名。
 - 五家银行标识来自官网，仅用于识别账户类型，权利属于各银行，不表示服务关系或背书。来源见下方“银行图标来源”。GPL 不授予银行商标权，也不替代标识使用所需授权。
 - 微信、支付宝账户图标来自各自官网发布的原始图像，仅用于识别账户类别，未重绘。来源和机械适配见下方“支付品牌图标来源”；商标权属于相应权利人，GPL 不包含商标授权。
-- 花有谱启动图标采用 2026-11-04 通过 toImage 配置的备用服务、gpt-image-2.5 模型生成的“账页开花”素材；项目完成透明前景、Android 自适应与单色资源适配。原图、最终提示词和适配说明见 `.github/branding/`。历史“慧铭”启动图标曾使用 qwen-image-3.0 生成素材，现已替换。源码许可不提供第三方品牌背书或商标许可。
+- My wallet 当前启动图标于 2026-12-03 以 SVG / Android VectorDrawable 重新绘制，使用钱包轮廓与 M 标记；母版、导出图和适配说明见 `.github/branding/`，按本项目 GPL-3.0-only 提供。
+- 上游花有谱启动图标采用 2026-11-04 通过 toImage 配置的备用服务、gpt-image-2.5 模型生成的“账页开花”素材；项目完成透明前景、Android 自适应与单色资源适配。原图、最终提示词与 Android 旧资源归档在 `.github/branding/upstream/`。历史“慧铭”启动图标曾使用 qwen-image-3.0 生成素材，现已替换。源码许可不提供第三方品牌背书或商标许可。
 - 视觉参考为用户提供的 HTML ZIP，来源与摘要见下方“视觉参考来源”。原型原件没有独立开源许可，公共源码导出排除其原始 HTML、CSS 和归档；来源记录保留，不将第三方参考改标为 GPL。
 
 分发者需核对实际版本中的依赖与素材范围，同时提供对应源码、构建说明和许可原文。
@@ -69,7 +72,7 @@ Gradle Wrapper 使用 Apache-2.0；Release 网页构建工具 javascript-obfusca
 | 微信 | https://www.wechat.com/en/ | https://newres.wechat.com/t/fed_upload/08b92997-2415-408f-b706-442ed4ede518/OTE0YTAw.png |
 | 支付宝 | https://www.alipay.com/ | https://mdn.alipayobjects.com/rms/afts/file/A*7EyORZxdNDkAAAAAAAAAAAAAARQnAQ |
 
-微信使用官网 `apple-touch-icon-precomposed` 的180×180原图；支付宝使用官网 `shortcut icon` 引用的透明PNG，只裁去透明空白、方画布居中并等比缩至180×180，保留原图配色和轮廓。打包文件位于 `app/src/main/assets/web/payment-brands/`，随包来源说明见同目录 `SOURCE.txt`。这些图标不表示花有谱与微信、支付宝存在合作、官方认证或账户连接。
+微信使用官网 `apple-touch-icon-precomposed` 的180×180原图；支付宝使用官网 `shortcut icon` 引用的透明PNG，只裁去透明空白、方画布居中并等比缩至180×180，保留原图配色和轮廓。打包文件位于 `app/src/main/assets/web/payment-brands/`，随包来源说明见同目录 `SOURCE.txt`。这些图标不表示 My wallet 与微信、支付宝存在合作、官方认证或账户连接。
 
 账户方标 `alipay-square.png` 来自支付宝官方下载页 `https://mobile.alipay.com/index.htm` 所链接的 Android 安装包：`wallet_103608100_client_release_202303081916_64.apk` 的 `res/drawable-xxxhdpi-v4/appicon.png`。保留192×192原始图像，仅补充来源元数据；完整下载链接见随包 `SOURCE.txt`。
 

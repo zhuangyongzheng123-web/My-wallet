@@ -57,8 +57,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await page.waitForFunction(()=>document.querySelector('#record-panel').hidden);
    assert(await page.evaluate(()=>document.activeElement.dataset.record==='450'&&!document.querySelector('.workspace').inert));
    // Visible compact shapes keep larger invisible hit areas.
-   const hit=await page.evaluate(()=>{const e=document.querySelector('[data-filter="expense"]'),r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y-4)?.closest('button')===e});
-   assert(hit,'The compact filter must accept taps beyond its visible 30px capsule');
+   const hit=await page.evaluate(()=>{const e=document.querySelector('[data-filter="expense"]'),r=e.getBoundingClientRect();return r.height>=48||document.elementFromPoint(r.x+r.width/2,r.y-4)?.closest('button')===e});
+   assert(hit,'The filter must have a 48px touch target, visible or extended');
    await page.locator('[data-record="450"]').click();
    await page.waitForFunction(()=>!document.querySelector('#record-panel')._morph);
    await page.locator('#note').fill('已保存的修改');

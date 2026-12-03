@@ -1,7 +1,7 @@
 package net.ankio.ledger.core
 
 data class PaymentPage(val packageName: String, val windowId: Int, val activity: String, val texts: List<String>, val editable: Boolean = false)
-data class PaymentMatch(val signature: String, val transactionId: String?, val packageName: String, val windowId: Int, val activity: String, val eventIdentity: String = signature)
+data class PaymentMatch(val signature: String, val transactionId: String?, val packageName: String, val windowId: Int, val activity: String, val eventIdentity: String = signature, val direction: Direction = Direction.EXPENSE)
 
 object PaymentPageDetector {
     const val WECHAT_FRAMEWORK_RESULT = "com.tencent.mm.framework.app.UIPageFragmentActivity"
@@ -36,6 +36,17 @@ object PaymentPageDetector {
 
     fun detect(page: PaymentPage, visitId: String? = null): PaymentMatch? {
         if (CapturePrivacy.sensitive(page) || !eligibleActivity(page.packageName, page.activity)) return null
+        val raw=page.texts.joinToString("\n")
+        if(page.packageName==PaymentApps.WECHAT &&
+            page.activity=="com.tencent.mm.plugin.remittance.ui.RemittanceDetailUI" && WechatIncomingTransfer.recipientResult(raw)) {
+            val texts=page.texts.map { normalize(it).replace(whitespace,"") }.filter(String::isNotBlank).distinct()
+            if(prohibited.any(raw::contains) || raw.contains("待你收款") || texts.any { it in setOf("全部账单","账单服务","交易详情","转账详情") })return null
+            val amount=texts.flatMap(::amounts).distinct().singleOrNull()?:return null
+            val receipt=WechatIncomingTransfer.identity(raw,amount)?:return null
+            val transaction=transactionId(texts)
+            return match(page,texts,transaction,amount,visitId).copy(direction=Direction.INCOME,
+                eventIdentity=hash(receipt+(transaction?.let { "|transaction:$it" }?:"")))
+        }
         // Automatic capture is the immediate payment result, never a historical bill opened
         // by the user. Details remain an explicit shake/import operation.
         if(historyActivity.containsMatchIn(page.activity))return null
@@ -101,8 +112,6 @@ object PaymentPageDetector {
             val content = texts.filterNot { clockText.matches(it) }.sorted().joinToString("|")
             "${page.packageName}|${page.windowId}|${page.activity}|$content"
         }
-        fun hash(value: String) = java.security.MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
-            .joinToString("") { "%02x".format(it) }
         // Full content still protects the screenshot boundary. Promotions may refresh
         // inside a retained result window without creating another payment event.
         val signature = hash(canonical)
@@ -110,6 +119,8 @@ object PaymentPageDetector {
             hash("${page.packageName}|${visitId ?: "${page.windowId}|${page.activity}"}|amount:$amountCents")
         return PaymentMatch(signature, transaction, page.packageName, page.windowId, page.activity, identity)
     }
+    private fun hash(value:String)=java.security.MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
+        .joinToString("") { "%02x".format(it) }
 }
 
 /** Claim the first valid frame immediately. This gate deduplicates events, not ledger bills. */

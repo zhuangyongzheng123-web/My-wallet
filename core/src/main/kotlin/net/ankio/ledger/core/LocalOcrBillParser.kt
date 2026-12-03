@@ -28,6 +28,7 @@ object LocalOcrBillParser {
     private val refundIntent = Regex("累计(?:成功)?退款|退款总额|已(?:成功|部分|全部|全额)?退款|已退金额|退款(?:成功|完成|处理中|申请中|审核中|失败|金额|单号)|本次退款")
     private val merchantLabel = Regex("^(?:商[户戶](?:全称|名称|金称|各称)|商家名称|店铺名称|收款方(?:全称|名称)?(?!备注|服务)|付款方(?:全称|名称)?(?!备注|服务)|交易对方|对方账户|对方账号)[：:]?")
     private val paymentTimeLabel = Regex("^(?:原(?:支付|付款|交易|转账)时间|支付时间|付款时间|交易时间|转账时间)[：:]?")
+    private val receiptTimeLabel = Regex("^收款时间[：:]?")
     private val idLabel = Regex("^(?:(?:原)?(?:微信|支付宝)?(?:支付|付款|交易|转账|订单))(?:编号|单号|号)[：:]?")
     private val datePattern = Regex("(20[0-9]{2})[年/.-]([0-9]{1,2})[月/.-]([0-9]{1,2})日?\\s*([0-9]{1,2})[:：]([0-9]{2})(?:[:：]([0-9]{2}))?")
     private val uiText = Regex("支付成功|付款成功|转账成功|交易成功|账单详情|交易详情|转账详情|全部账单|返回商家|完成|当前状态|账单服务|收款方服务|支付方式|付款方式|零钱|余额|银行卡|对订单有疑惑|电子凭证|退款|返回|服务由|¥|^[+-]?[0-9,.]+$")
@@ -87,6 +88,7 @@ object LocalOcrBillParser {
         if(TransactionRejection.reason(text,manualCapture=!expenseOnly && livePaymentAt==null)!=null)return null
         val compact = text.filterNot(Char::isWhitespace)
         val isRefund = refundIntent.containsMatchIn(compact)
+        val incomingTransfer=WechatIncomingTransfer.completed(text) && origin.substringAfter(':') !in setOf(PaymentApps.ALIPAY,PaymentApps.TAOBAO)
         val paidTimes = labeledValues(clean, paymentTimeLabel)
             .mapNotNull { parseDate(it,capturedAt) }.distinct()
         val header = headerAmount(clean, width, height)
@@ -110,9 +112,11 @@ object LocalOcrBillParser {
             livePaymentAt?.let { it in 946_656_000_000L..capturedAt }==true && header?.second?.let { it>0 }==true
         // A success banner must never override a password/pending payment on the same image.
         if (!isRefund && pending.containsMatchIn(compact)) return null
+        if(compact.contains("待你收款"))return null
         if (!isRefund && !manualExpense && !verifiedLiveExpense && !paid.containsMatchIn(compact) && !received.containsMatchIn(compact)) return null
         val direction = when {
             isRefund -> Direction.EXPENSE
+            incomingTransfer -> Direction.INCOME
             clean.any { incomeType.matches(it.text.replace(" ", "")) } -> Direction.INCOME
             header?.first?.text?.trim()?.startsWith('+') == true && received.containsMatchIn(compact) -> Direction.INCOME
             paid.containsMatchIn(compact) -> Direction.EXPENSE
@@ -122,8 +126,8 @@ object LocalOcrBillParser {
         }
         if (expenseOnly && (direction == Direction.INCOME || isRefund)) return null
         val reasons = mutableListOf<String>()
-        val merchant = merchant(clean, header, width, height).ifBlank {
-            when(origin.substringAfter(':')) {
+        val merchant = (if(incomingTransfer)WechatIncomingTransfer.sender(text).orEmpty() else merchant(clean, header, width, height)).ifBlank {
+            if(incomingTransfer)"微信收入" else when(origin.substringAfter(':')) {
                 PaymentApps.TAOBAO -> "淘宝支出"
                 PaymentApps.WECHAT -> if(direction==Direction.INCOME)"微信收入" else "微信支出"
                 PaymentApps.ALIPAY -> if(direction==Direction.INCOME)"支付宝收入" else "支付宝支出"
@@ -133,7 +137,8 @@ object LocalOcrBillParser {
         val otherTimes=labeledValues(clean,nonPaymentTimeLabel)
             .mapNotNull { parseDate(it,capturedAt) }.toSet()
         val visibleTimes = clean.mapNotNull { parseDate(it.text, capturedAt) }.filterNot { it in otherTimes }.distinct()
-        val explicitTime = if (paidTimes.size==1) paidTimes.single() else if (paidTimes.size>1) null
+        val receiptTimes=if(incomingTransfer)labeledValues(clean,receiptTimeLabel).mapNotNull { parseDate(it,capturedAt) }.distinct() else emptyList()
+        val explicitTime = if(incomingTransfer)receiptTimes.singleOrNull() else if (paidTimes.size==1) paidTimes.single() else if (paidTimes.size>1) null
             else if (!isRefund && visibleTimes.size == 1) visibleTimes.single() else null
         val observedAt = livePaymentAt?.takeIf { !isRefund && direction == Direction.EXPENSE &&
             (paid.containsMatchIn(compact) || verifiedLiveExpense) && it in 946_656_000_000L..capturedAt }

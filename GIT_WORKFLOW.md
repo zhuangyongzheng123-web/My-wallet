@@ -1,16 +1,16 @@
-# Git 工作流（花有谱 · 自用钱包）
+# Git 工作流（My wallet · 自用钱包）
 
 轻量规范，目标是：UI 改造期间多人（多 Worker）并行、互不覆盖、随时可回退。只约束真正会出问题的地方，不引入流程仪式。
 
 仓库：`https://github.com/zhuangyongzheng123-web/My-wallet.git`
-基线：`54e8c72`（花有谱 v0.5.114 源码导入）
+基线：`54e8c72`（上游花有谱 v0.5.114 源码导入）
 
 ## 1. 分支模型
 
 | 分支 | 角色 | 谁能写 |
 | --- | --- | --- |
-| `main` | 稳定分支，随时可构建发布 | 只有用户本人（协调者），且只接受 `ui-redesign` 的合并 |
-| `ui-redesign` | UI 改造集成分支 | 协调者合并；Worker 不直接推 |
+| `main` | 稳定分支，随时可构建发布 | 只有用户本人，且只接受 `ui-redesign` 的合并 |
+| `ui-redesign` | UI 改造集成分支 | 协调者（AI）检查后代为合并；Worker 不直接推 |
 | `ui/<task>` | 单个可验证任务的短分支，如 `ui/home-balance-card`、`ui/delete-danger-color` | 该任务的 Worker |
 
 规则：

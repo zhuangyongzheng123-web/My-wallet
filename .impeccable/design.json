@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T12:58:30.096Z",
+  "title": "Design System: My wallet",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "沉稳叶绿",
+        "tonalRamp": [
+          "oklch(15% 0.0652 159.8)",
+          "oklch(27% 0.0870 159.8)",
+          "oklch(39% 0.0870 159.8)",
+          "oklch(51% 0.0870 159.8)",
+          "oklch(63% 0.0870 159.8)",
+          "oklch(75% 0.0870 159.8)",
+          "oklch(87% 0.0565 159.8)",
+          "oklch(95% 0.0217 159.8)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "深绿墨",
+        "tonalRamp": [
+          "oklch(15% 0.0377 168.6)",
+          "oklch(27% 0.0503 168.6)",
+          "oklch(39% 0.0503 168.6)",
+          "oklch(51% 0.0503 168.6)",
+          "oklch(63% 0.0503 168.6)",
+          "oklch(75% 0.0503 168.6)",
+          "oklch(87% 0.0327 168.6)",
+          "oklch(95% 0.0126 168.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "草木次级墨",
+        "tonalRamp": [
+          "oklch(15% 0.0291 162.0)",
+          "oklch(27% 0.0389 162.0)",
+          "oklch(39% 0.0389 162.0)",
+          "oklch(51% 0.0389 162.0)",
+          "oklch(63% 0.0389 162.0)",
+          "oklch(75% 0.0389 162.0)",
+          "oklch(87% 0.0253 162.0)",
+          "oklch(95% 0.0097 162.0)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "纸面浅绿",
+        "tonalRamp": [
+          "oklch(15% 0.0038 145.5)",
+          "oklch(27% 0.0051 145.5)",
+          "oklch(39% 0.0051 145.5)",
+          "oklch(51% 0.0051 145.5)",
+          "oklch(63% 0.0051 145.5)",
+          "oklch(75% 0.0051 145.5)",
+          "oklch(87% 0.0033 145.5)",
+          "oklch(95% 0.0013 145.5)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "白色内容面",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.9)",
+          "oklch(27% 0.0000 89.9)",
+          "oklch(39% 0.0000 89.9)",
+          "oklch(51% 0.0000 89.9)",
+          "oklch(63% 0.0000 89.9)",
+          "oklch(75% 0.0000 89.9)",
+          "oklch(87% 0.0000 89.9)",
+          "oklch(95% 0.0000 89.9)"
+        ]
+      },
+      "soft": {
+        "role": "primary",
+        "displayName": "淡叶面",
+        "tonalRamp": [
+          "oklch(15% 0.0113 151.8)",
+          "oklch(27% 0.0150 151.8)",
+          "oklch(39% 0.0150 151.8)",
+          "oklch(51% 0.0150 151.8)",
+          "oklch(63% 0.0150 151.8)",
+          "oklch(75% 0.0150 151.8)",
+          "oklch(87% 0.0098 151.8)",
+          "oklch(95% 0.0038 151.8)"
+        ]
+      },
+      "summary": {
+        "role": "primary",
+        "displayName": "收支汇总绿",
+        "tonalRamp": [
+          "oklch(15% 0.0242 136.6)",
+          "oklch(27% 0.0322 136.6)",
+          "oklch(39% 0.0322 136.6)",
+          "oklch(51% 0.0322 136.6)",
+          "oklch(63% 0.0322 136.6)",
+          "oklch(75% 0.0322 136.6)",
+          "oklch(87% 0.0210 136.6)",
+          "oklch(95% 0.0081 136.6)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "细叶分隔",
+        "tonalRamp": [
+          "oklch(15% 0.0132 153.5)",
+          "oklch(27% 0.0176 153.5)",
+          "oklch(39% 0.0176 153.5)",
+          "oklch(51% 0.0176 153.5)",
+          "oklch(63% 0.0176 153.5)",
+          "oklch(75% 0.0176 153.5)",
+          "oklch(87% 0.0114 153.5)",
+          "oklch(95% 0.0044 153.5)"
+        ]
+      },
+      "summary-ink": {
+        "role": "neutral",
+        "displayName": "汇总次级墨",
+        "tonalRamp": [
+          "oklch(15% 0.0438 154.8)",
+          "oklch(27% 0.0584 154.8)",
+          "oklch(39% 0.0584 154.8)",
+          "oklch(51% 0.0584 154.8)",
+          "oklch(63% 0.0584 154.8)",
+          "oklch(75% 0.0584 154.8)",
+          "oklch(87% 0.0380 154.8)",
+          "oklch(95% 0.0146 154.8)"
+        ]
+      },
+      "summary-line": {
+        "role": "neutral",
+        "displayName": "汇总分隔",
+        "tonalRamp": [
+          "oklch(15% 0.0303 139.4)",
+          "oklch(27% 0.0405 139.4)",
+          "oklch(39% 0.0405 139.4)",
+          "oklch(51% 0.0405 139.4)",
+          "oklch(63% 0.0405 139.4)",
+          "oklch(75% 0.0405 139.4)",
+          "oklch(87% 0.0263 139.4)",
+          "oklch(95% 0.0101 139.4)"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "危险深红",
+        "tonalRamp": [
+          "oklch(15% 0.0900 27.1)",
+          "oklch(27% 0.1200 27.1)",
+          "oklch(39% 0.1200 27.1)",
+          "oklch(51% 0.1200 27.1)",
+          "oklch(63% 0.1200 27.1)",
+          "oklch(75% 0.1200 27.1)",
+          "oklch(87% 0.0780 27.1)",
+          "oklch(95% 0.0300 27.1)"
+        ]
+      },
+      "field-error": {
+        "role": "secondary",
+        "displayName": "校验砖红",
+        "tonalRamp": [
+          "oklch(15% 0.0900 33.2)",
+          "oklch(27% 0.1200 33.2)",
+          "oklch(39% 0.1200 33.2)",
+          "oklch(51% 0.1200 33.2)",
+          "oklch(63% 0.1200 33.2)",
+          "oklch(75% 0.1200 33.2)",
+          "oklch(87% 0.0780 33.2)",
+          "oklch(95% 0.0300 33.2)"
+        ]
+      },
+      "stats-error": {
+        "role": "secondary",
+        "displayName": "读取失败棕红",
+        "tonalRamp": [
+          "oklch(15% 0.0884 35.9)",
+          "oklch(27% 0.1179 35.9)",
+          "oklch(39% 0.1179 35.9)",
+          "oklch(51% 0.1179 35.9)",
+          "oklch(63% 0.1179 35.9)",
+          "oklch(75% 0.1179 35.9)",
+          "oklch(87% 0.0766 35.9)",
+          "oklch(95% 0.0295 35.9)"
+        ]
+      },
+      "stats-error-wash": {
+        "role": "secondary",
+        "displayName": "失败浅底",
+        "tonalRamp": [
+          "oklch(15% 0.0145 41.8)",
+          "oklch(27% 0.0193 41.8)",
+          "oklch(39% 0.0193 41.8)",
+          "oklch(51% 0.0193 41.8)",
+          "oklch(63% 0.0193 41.8)",
+          "oklch(75% 0.0193 41.8)",
+          "oklch(87% 0.0125 41.8)",
+          "oklch(95% 0.0048 41.8)"
+        ]
+      },
+      "budget-over": {
+        "role": "secondary",
+        "displayName": "超支赭色",
+        "tonalRamp": [
+          "oklch(15% 0.0779 40.4)",
+          "oklch(27% 0.1039 40.4)",
+          "oklch(39% 0.1039 40.4)",
+          "oklch(51% 0.1039 40.4)",
+          "oklch(63% 0.1039 40.4)",
+          "oklch(75% 0.1039 40.4)",
+          "oklch(87% 0.0675 40.4)",
+          "oklch(95% 0.0260 40.4)"
+        ]
+      },
+      "budget-over-fill": {
+        "role": "secondary",
+        "displayName": "超支进度赭色",
+        "tonalRamp": [
+          "oklch(15% 0.0900 40.4)",
+          "oklch(27% 0.1200 40.4)",
+          "oklch(39% 0.1200 40.4)",
+          "oklch(51% 0.1200 40.4)",
+          "oklch(63% 0.1200 40.4)",
+          "oklch(75% 0.1200 40.4)",
+          "oklch(87% 0.0780 40.4)",
+          "oklch(95% 0.0300 40.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "本地中文正文",
+        "purpose": "系统字体栈与基础行高，具体角色可覆盖。"
+      },
+      "headline": {
+        "displayName": "主页面标题",
+        "purpose": "B 主页面标题；窄屏另有覆盖。"
+      },
+      "summary-amount": {
+        "displayName": "首页主数",
+        "purpose": "随屏宽变化，允许长金额换行。"
+      },
+      "total-amount": {
+        "displayName": "统计与净资产",
+        "purpose": "常规主数，长净资产有缩小规则。"
+      },
+      "manual-amount": {
+        "displayName": "手记输入金额",
+        "purpose": "手记角色，窄屏另缩小。"
+      },
+      "record-name": {
+        "displayName": "商户名称",
+        "purpose": "账本记录主文。"
+      },
+      "ledger-amount": {
+        "displayName": "账本列表金额",
+        "purpose": "右对齐等宽数字。"
+      },
+      "supporting": {
+        "displayName": "功能说明",
+        "purpose": "B 主题常见说明与图例。"
+      },
+      "metadata": {
+        "displayName": "行内元信息",
+        "purpose": "来源、时间与小标签。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "undo-feedback",
+        "value": "0 6px 22px #163b3020",
+        "purpose": "既有撤销浮条；普通卡片不复用。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "press-feedback",
+        "value": "100ms ease",
+        "purpose": "按下亮度与透明度变化；减少动态时移除。"
+      },
+      {
+        "name": "panel-transition",
+        "value": "420ms cubic-bezier(.2,.8,.2,1)",
+        "purpose": "既有面板与遮罩转换；不是全局动效时长。"
+      },
+      {
+        "name": "budget-fill",
+        "value": "700ms cubic-bezier(.16,1,.3,1)",
+        "purpose": "预算已用进度；减少动态时直接设置。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "b-compact",
+        "value": "370px"
+      },
+      {
+        "name": "portrait-content-max",
+        "value": "560px"
+      },
+      {
+        "name": "legacy-landscape-content-max",
+        "value": "700px"
+      }
+    ],
+    "notes": [
+      "色阶为面板预览合成的 OKLCH 明度条，不是已实现的产品配色 token。",
+      "frontmatter 的组件 height 对应源样式 min-height；旧专用控件可覆盖。",
+      "daily-ledger.css 是末尾主题层；较高优先级旧规则仍以具体选择器为准。"
+    ]
+  },
+  "components": [
+    {
+      "name": "保存主操作",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "B 主题常用主操作与详情保存；最小高度随内容增长。",
+      "html": "<button class=\"ds-primary\">保存入账</button>",
+      "css": ".ds-primary{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;background:var(--accent, #236848);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:48px;font-size:15px;cursor:pointer}.ds-primary:active{filter:brightness(.94)}.ds-primary:disabled{opacity:.45;cursor:default}.ds-primary:focus-visible,.ds-danger:focus-visible,.ds-input:focus-visible,.ds-category:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--accent,#236848);outline-offset:3px}"
+    },
+    {
+      "name": "危险最终确认",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "删除账户、账单或转账的最终确认。",
+      "html": "<button class=\"ds-danger\">确认删除</button>",
+      "css": ".ds-danger{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;background:#9d332d;color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:48px;font-size:14px;cursor:pointer}.ds-danger:active{filter:brightness(.94)}.ds-danger:disabled{opacity:.45}.ds-primary:focus-visible,.ds-danger:focus-visible,.ds-input:focus-visible,.ds-category:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--accent,#236848);outline-offset:3px}"
+    },
+    {
+      "name": "手记商户字段",
+      "kind": "input",
+      "refersTo": "merchant-input",
+      "description": "可选商户与分类分别保存；这是手记紧凑行内字段。",
+      "html": "<label class=\"ds-field\">商户（可选）<input class=\"ds-input\" placeholder=\"如：楼下早餐店\"/></label>",
+      "css": ".ds-field{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;display:flex;align-items:center;gap:10px;color:var(--muted, #506b5d);font-size:13px}.ds-input{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;flex:1;min-width:0;min-height:36px;padding:8px 0;border:0;background:transparent;color:var(--ink, #173e31);font-size:14px}.ds-input::placeholder{color:var(--muted, #506b5d);opacity:1}.ds-primary:focus-visible,.ds-danger:focus-visible,.ds-input:focus-visible,.ds-category:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--accent,#236848);outline-offset:3px}"
+    },
+    {
+      "name": "选中分类",
+      "kind": "chip",
+      "refersTo": "category-selected",
+      "description": "手记分类用边框、底色、加粗及选中语义共同表达。",
+      "html": "<button class=\"ds-category\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M3 8h18M6 15h4\"/></svg>其他</button>",
+      "css": ".ds-category{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:8px 16px;border:1px solid var(--accent, #236848);border-radius:12px;background:var(--soft, #e6f0e8);color:var(--accent, #236848);font-size:12px;font-weight:700;cursor:pointer}.ds-category svg{width:21px;height:21px}.ds-category:active{filter:brightness(.94)}.ds-primary:focus-visible,.ds-danger:focus-visible,.ds-input:focus-visible,.ds-category:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--accent,#236848);outline-offset:3px}"
+    },
+    {
+      "name": "来源标签",
+      "kind": "chip",
+      "refersTo": "source-badge",
+      "description": "非交互来源或报销状态，保留文字。",
+      "html": "<span class=\"ds-badge\">手动</span>",
+      "css": ".ds-badge{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;display:inline-block;padding:2px 7px;background:var(--soft, #e6f0e8);color:var(--accent, #236848);font-size:12px;border-radius:13px}"
+    },
+    {
+      "name": "月度汇总面",
+      "kind": "card",
+      "refersTo": "summary-card",
+      "description": "汇总底色与自适应主数；预览数值仅为示意。",
+      "html": "<section class=\"ds-summary\"><div class=\"ds-summary-label\">本月支出</div><strong class=\"ds-summary-amount\">¥ 0.00</strong><div class=\"ds-summary-note\">所选月份 · 尚无记录</div></section>",
+      "css": ".ds-summary{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;padding:22px 20px 12px;background:var(--summary, #dcebd6);border-radius:16px;box-shadow:none;color:var(--ink, #173e31)}.ds-summary-label{color:#365b43;font-size:14px}.ds-summary-amount{display:block;font-size:clamp(28px,8.7vw,38px);font-weight:700;letter-spacing:-.03em;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ds-summary-note{margin-top:5px;color:#365b43;font-size:13px}"
+    },
+    {
+      "name": "统计分析面",
+      "kind": "card",
+      "refersTo": "analysis-card",
+      "description": "淡色分析容器，单处主金额；预览仅为空值示意。",
+      "html": "<section class=\"ds-analysis\"><div>本月支出总计</div><strong>¥ 0.00</strong><p>本月 · 0 笔</p></section>",
+      "css": ".ds-analysis{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;padding:20px;border-radius:16px;background:var(--soft, #e6f0e8);color:var(--muted, #506b5d);font-size:14px;box-shadow:none}.ds-analysis strong{display:block;color:var(--ink, #173e31);font-size:34px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ds-analysis p{font-size:13px}"
+    },
+    {
+      "name": "底部导航入口",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "选中入口深绿加粗与底线，SVG 为已有本地账单线形。",
+      "html": "<button class=\"ds-nav\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M4 3h16v19l-4-2-4 2-4-2-4 2zM7 8h10M7 12h10M8 16h8\"/></svg><span>首页</span></button>",
+      "css": ".ds-nav{font-family:\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border:0;background:var(--page, #f8fbf8);color:var(--muted, #506b5d);font-size:12px;min-height:48px;cursor:pointer}.ds-nav svg{width:22px;height:22px}.ds-nav[aria-current=page]{color:var(--accent, #236848);font-weight:750}.ds-nav[aria-current=page] span{border-bottom:2px solid var(--accent, #236848)}.ds-nav:active{filter:brightness(.94)}.ds-primary:focus-visible,.ds-danger:focus-visible,.ds-input:focus-visible,.ds-category:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--accent,#236848);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "日常收支 · The Everyday Ledger",
+    "overview": "B「日常收支」以浅绿纸面、深绿文字和开放的单线列表，呈现一个可以随手翻阅、逐笔核对的家庭账本。主金额、商户、月份和账户各有清楚的位置；淡色汇总面承接整月信息，深绿操作帮助继续记账和查看。产品名称为「My wallet」，上游来源与归属见 NOTICE.md。\n\n界面服务固定中文的 Android WebView，本地字体与本地图标随包使用；账单与凭证来自本机。层次主要由留白、底色和分隔线建立，底部面板容纳补记、详情和选择；不把浏览器演示数字写成产品事实。主页面与常用面板采用 B 主题，较早的专用表单仍有自己的字号、圆角与聚焦规则，新增界面按实际角色复用。\n\n产品标识使用深绿底、浅绿钱包、M 标记与叶绿搭扣；矢量母版在 .github/branding/my-wallet-icon.svg，Android 提供自适应、单色主题与通知图标。",
+    "keyCharacteristics": [
+      "浅绿页面、深绿主字与操作色，白色和淡绿面承接内容",
+      "主列表开放排列、单线分隔，金额使用等宽数字",
+      "金额按摘要、统计、手记和详情角色设置，长内容允许换行或缩小",
+      "固定五入口与底部面板，当前状态同时借助文字、下划线或边框表达",
+      "中文口语说明真实范围，失败、空值与危险操作分别呈现"
+    ],
+    "rules": [
+      {
+        "name": "The State Has Words Rule",
+        "body": "选中、超支、失败和危险状态保留文字或形状提示，不只改变颜色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Money Has Context Rule",
+        "body": "金额随其角色确定字号和对齐；列表金额右对齐，主汇总与输入金额遵循各自布局，并保留负号和小数。",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Surface Rule",
+        "body": "主页面与常用内容卡靠底色、留白和细线分层，不以装饰阴影制造卡片层级。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 用浅绿页面、深绿文字和操作色延续 B「日常收支」方向。",
+      "Do 按金额的实际角色选取字号，保留等宽数字、负号与长金额的容纳方式。",
+      "Do 用单线列表和淡色汇总面区分信息，给中文长名称和大字体留出换行空间。",
+      "Do 在选中、校验失败、统计读取失败和危险确认中保留明确文字与可见状态。",
+      "Do 复用本地字体、图标、原生桥与底部面板的焦点返回行为。"
+    ],
+    "donts": [
+      "Don't 用绿色主操作样式代替深红危险确认。",
+      "Don't 将统计读取失败画成成功读取的零值，或让无凭证记录显示假预览。",
+      "Don't 把某个页面金额的字号、卡片圆角或触点尺寸推成所有组件的统一数值。",
+      "Don't 引入联网字体、图片或外部服务来实现视觉效果。",
+      "Don't 把演示金额、识别准确率或尚未验证的原生表现写成产品承诺。"
+    ]
+  }
+}

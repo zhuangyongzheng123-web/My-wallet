@@ -35,6 +35,14 @@ class LedgerWebBridge(private val activity: MainActivity) {
     fun snapshot(): String = buildSnapshot().toString()
 
     @JavascriptInterface
+    fun setHideFromRecents(hidden: Boolean) = onMain {
+        runCatching { activity.recentTaskVisibility.setHidden(activity, hidden) }
+            .onFailure { activity.message(it.message ?: "最近任务设置失败，请重试") }
+        app.changed()
+        activity.refresh()
+    }
+
+    @JavascriptInterface
     fun setMonthlyBudget(amount: String): String = try {
         val cents = if (amount.isEmpty()) 0L else Money.parseCents(amount)
             ?.takeIf { it > 0 } ?: throw IllegalArgumentException("请输入大于零、最多两位小数的月限额")
@@ -209,6 +217,7 @@ class LedgerWebBridge(private val activity: MainActivity) {
             .put("automatic",JSONObject().put("enabled",app.channels.automaticEnabled()).put("applications",applications))
             .put("screenshotStorage",app.screenshots.stats())
             .put("monthlyBudgetCents",app.monthlyBudget.cents())
+            .put("hideFromRecents",activity.recentTaskVisibility.hidden())
             .put("status", app.channels.lastStatus())
     } catch (_: Exception) {
         // An explicit error avoids making a failed read look like an empty ledger.

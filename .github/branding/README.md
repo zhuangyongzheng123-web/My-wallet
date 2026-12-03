@@ -1,12 +1,19 @@
-# 花有谱图标
+# My wallet 应用图标
 
-正式采用“账页开花”：账单展开成为花瓣，对应“花钱有谱”。
+2026-12-03 随项目更名重新设计：钱包轮廓承载字母 M，以深绿、浅绿配合当前「日常收支」界面。
 
-- `huayoupu-icon.png`：AI 生成的 1024 × 1024 原图，用于 README 等品牌展示。
-- `huayoupu-prompt.txt`：生成该图的完整最终提示词；模型为 gpt-image-2.5，通过 toImage 已配置备用服务生成。
-- Android 前景：`app/src/main/res/drawable-nodpi/huayoupu_icon.png`，从原图提取真实轮廓，透明留白内最大半径约 300px，适配圆形和其他系统裁切。
-- Android 背景：`huayoupu_coral`（`#EE7756`）。
-- 单色主题：`huayoupu_monochrome.png`，沿用同一轮廓与留白，由 `ic_ledger.xml` 引用。
+- my-wallet-icon.svg：108 × 108 坐标的矢量母版，含完整背景。
+- my-wallet-icon.png：1024 × 1024 展示图，用于 README 等场景。
+- my-wallet-foreground.svg / my-wallet-foreground.png：透明前景及 1024 × 1024 导出。
+- 背景色 #173E31，钱包色 #E5F0DC，搭扣色 #B7D69A。
+- Android 自适应图标：mipmap-anydpi/ic_launcher.xml，背景引用 my_wallet_green，前景引用 drawable/my_wallet_launcher_foreground.xml。
+- 系统主题单色图标：drawable/my_wallet_monochrome.xml，由 ic_ledger.xml 引用。
+- 通知小图标：drawable/my_wallet_notification_small.xml；通知大图标：drawable/my_wallet_notification_icon.xml。
 
-桌面显示名称为“花有谱”，完整产品名为“花有谱记账”，主张为“少点手动，收支有谱。”
-包名、备份结构、签名与识别服务组件保持兼容。历史图标保存在版本历史中。
+本轮直接绘制 SVG 与 Android VectorDrawable，PNG 由矢量渲染导出，没有引入第三方图标素材或新增运行依赖。已检查圆形裁切、圆角方形和 48px 展示；设备实际效果待后续安装验证。
+
+## 上游素材归档
+
+upstream/huayoupu-icon.png、upstream/huayoupu-prompt.txt 和 upstream/android/ 保留原花有谱「账页开花」图标及适配版本，仅供溯源，不再作为应用启动资源。原素材生成方法和许可见 NOTICE.md，原提示词保持原文。
+
+桌面显示名称为 My wallet；包名、备份结构与识别服务组件保持兼容。
