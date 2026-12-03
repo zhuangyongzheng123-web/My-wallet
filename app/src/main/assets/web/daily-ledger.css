@@ -148,7 +148,7 @@ h1,h2,h3{color:var(--ink);letter-spacing:0}
 #import{background:var(--page);color:var(--ink)}
 #import .subtitle,#import .scanning,#import .scanner .scan-placeholder,#import .scanner .scan-placeholder b,#import .scanner .scan-placeholder small{color:var(--muted);font-size:13px}
 #import .scanner{background:var(--soft);box-shadow:none;border-radius:16px}
-#import .capture-attachment-copy,#import .card-heading,#import .card-heading .pending,#import .note-row label{color:var(--muted);font-size:13px}
+#import .capture-attachment-copy,#import .capture-attachment-copy b,#import .capture-attachment-copy small,#import .card-heading,#import .card-heading .pending,#import .note-row label{color:var(--muted);font-size:13px}
 #import .confirm-card{background:var(--soft);box-shadow:none;border-radius:16px}
 #import #amount::placeholder,#manual .manual-note input::placeholder{color:var(--muted);opacity:1}
 #import .actions .primary{background:var(--accent);color:#fff;box-shadow:none;border-radius:12px}

@@ -51,8 +51,8 @@ arm64-v8a 与 x86_64 的 `:app:assembleDebug` 均成功；x86_64 安装至 emula
 
 | ABI | APK | SHA-256 |
 | --- | --- | --- |
-| arm64-v8a | `D:\dev\builds\wallet-daily-ledger-arm64-debug.apk` | `E459379515470D788A8B978F12BB58EB112710E8C0ED7CF2F0CB39BA8CC260FE` |
-| x86_64 | `D:\dev\builds\wallet-daily-ledger-x86_64-debug.apk` | `CAC8F68D36D61103E461B7593964BE1197B6A56887569C26739061FE99AA9175` |
+| arm64-v8a | `D:\dev\builds\wallet-daily-ledger-arm64-debug.apk` | `A3E1C2D18C8B55552C6AE9D546C9E9A4E51AE7C804DD0F06F4E0AE0CFA6A11DD` |
+| x86_64 | `D:\dev\builds\wallet-daily-ledger-x86_64-debug.apk` | `9E1D2C68BA18134519585DA543B517AF11D128FF7350EEF2C47A66650E4F42BE` |
 
 构建复用 SDK `D:\dev\android-sdk`、Gradle 缓存 `D:\dev\_cache\gradle`，补齐 Microsoft JDK21 于 `D:\dev\tools\wallet-jdk21\jdk-21.0.13.1+2` 及 SDK Build Tools35。项目 AGP/Kotlin/Gradle 版本未变。网络插件标记问题通过本地忽略的 `.tools/build-network.init.gradle` 使用官方模块解析处理，依赖缓存后两架构均可离线构建。
 
@@ -63,3 +63,23 @@ arm64-v8a 与 x86_64 的 `:app:assembleDebug` 均成功；x86_64 安装至 emula
 独立 Impeccable finish reviewer 最终结论：`disposition: ship`，`material_fixes: None`。审核通过五页、异常/空状态、大字与实际 WebView 证据。B 专用 QUALITY BAR 图板未保留，审核依据已选 B 草图、批准契约、Operate 质量要求与实际截图；原始方向抽取记录可追溯。
 
 未更改数据库结构、退款算法、自动识别范围及真实账本数据。只集成到 `ui-redesign`；`main` 合并与发布仍需用户另行批准。
+
+## Stop hook 七项复核补记
+
+交付后的 hook 提醒触发了对 `index.html` 的定向复核（不是全库重新审计）。
+
+| 项目 | 处理 |
+| --- | --- |
+| L165 附件说明低对比度 | 发现此前未覆盖的带截图识别任务：可见的「点击查看大图」仍为11px、3.49:1。已将附件标题/说明明确设为13px与 muted 深绿，并新增可见且已加载截图的识别任务回归。 |
+| L414 备注计数低对比度 | 实际 display:none、边界框为零，不渲染；判为误报。 |
+| L531 环图中心低对比度 | 实际文字位于 #e6f0e8 的 ::before 圆心，检测误将圆环渐变作为背景；判为误报。 |
+| L164 无 src 图片 | 未选择凭证时 capture-preview 为 hidden；updateEditor 在显示前赋 src，隐藏时移除；判为误报。 |
+| L163 scanner 内边距 | 图片视口居中显示占位内容，实测上下47px、左右约113px留白；紧凑附件已有10px/12px内边距，图片本身按视口展示；保留设计。 |
+| Arial 字体 | 最终计算字体为 Noto Sans SC / Microsoft YaHei / system-ui；旧 Arial 被覆盖，判为误报。 |
+| dark-glow | 实际浅绿页面、导航及主按钮无阴影，检测读取旧层叠声明；判为误报。 |
+
+使用官方 `hooks ignore-value` 为误报添加仅匹配 `app/src/main/assets/web/index.html` 的规则/值忽略，并记录依据；没有 ignore-file 或全项目 ignore-rule。低对比度、隐藏图片等未提供具体值的规则按工具能力限定到此文件，后续该页新增状态仍应通过实际对比度及图片加载回归验证。
+
+额外 advisory 的旧专用面板颜色、圆角与装饰渐变没有因此扩大修复，也未添加忽略；保留为历史设计差异。设计规范已有的13px supporting 与 muted token覆盖本次补修，无需新增规范值。两个APK重新构建并替换上述同名产物，哈希已更新。
+
+独立审核补修结论：附件文字与截图有效性均 resolved，无可见回归，`disposition: ship`；原五页审核结论不变。
