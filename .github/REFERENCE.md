@@ -213,6 +213,8 @@ Debug 安装包输出到 `app/build/outputs/apk/debug/`。模拟器使用 `-Pled
 bash ./gradlew -PledgerPython=python3 -PledgerAbi=arm64-v8a :app:assembleRelease
 ```
 
+My wallet 首版 v1.0.0 在本机验证、签名后手动发布，沿用此前测试包证书以支持覆盖升级。以下 Actions 自动签名和发布流程保留上游模板，只在上游仓库条件满足时执行；本仓库未配置这套自动发布签名。
+
 本地 `assembleRelease` 默认输出 `*-unsigned.apk`，需要自行签名后安装。官方 GitHub Actions 在受信任的 master 构建中使用固定签名，生成可安装 APK；公开 Release 同时提供对应源码。签名私钥不得入库。原生运行库的固定源码、构建步骤与许可见 [third_party/ocr-runtime](../third_party/ocr-runtime/README.md)。
 
 </details>
