@@ -23,8 +23,9 @@ async function fixture(page){
   const records=[{id:101,merchant:'楼下早餐店',category:'餐饮',direction:'EXPENSE',amountCents:1800},{id:102,merchant:'十二月工资',category:'工资',direction:'INCOME',amountCents:500000},{id:103,merchant:'城市地铁',category:'交通',direction:'EXPENSE',amountCents:600}].map(r=>({...r,state:'POSTED',source:'MANUAL',occurredAt:now,note:'合成演示数据'}));
   const accounts=[{id:1,uid:'cash',name:'日常钱包',kind:'cash',type:'ASSET',amountCents:1000000,isDefault:true},{id:2,uid:'credit',name:'信用卡',kind:'bank',type:'LIABILITY',amountCents:200000},{id:3,uid:'excluded',name:'不参与汇总账户',kind:'cash',type:'ASSET',amountCents:9999999,includedInAssets:false}];
   const summary={totals:{income:500000,expense:300000,incomeCount:1,expenseCount:20},categories:[{name:'餐饮',amount:180000,direction:'EXPENSE',count:12},{name:'交通',amount:120000,direction:'EXPENSE',count:8},{name:'工资',amount:500000,direction:'INCOME',count:1}],days:[{day:new Date(now).getDate(),direction:'EXPENSE',amount:2400},{day:Math.max(1,new Date(now).getDate()-1),direction:'EXPENSE',amount:297600},{day:new Date(now).getDate(),direction:'INCOME',amount:500000}],previous:{income:400000,expense:250000}};
-  window.fixture={records,accounts,summary,transfers:[],failStats:false,saveMode:'fail',saves:[],remembers:[],preferences:[]};
+  window.fixture={records,accounts,summary,transfers:[],failStats:false,saveMode:'fail',saves:[],remembers:[],preferences:[],imageImports:0};
   window.LedgerNative={
+   importImage(){fixture.imageImports++},
    snapshot(){return JSON.stringify({ok:true,records:fixture.records,accounts:fixture.accounts,channels:{ocr:{enabled:false}},monthlyBudgetCents:500000,ledgerView:{summary:fixture.summary},automatic:{applications:[]}})},
    statistics(){if(fixture.failStats)throw Error('simulated read failure');return JSON.stringify({ok:true,summary:fixture.summary})},
    remember(value){fixture.remembers.push(JSON.parse(value))},
@@ -43,8 +44,25 @@ if(require.main===module)(async()=>{
  fs.mkdirSync(shots,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  try{
- const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await fixture(page);
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  for(const target of ['.entry-import-icon','.entry-import-copy b','.entry-import-copy small','.entry-import .chevron','padding','keyboard']){
+   await page.evaluate(()=>{go('ledger');beginManual();document.querySelector('#manual-amount').value='12.34';document.querySelector('#manual-note').value='截图导入前的手记草稿';remember()});
+   const row=page.locator('#manual .entry-import'),before=await page.evaluate(()=>fixture.imageImports);
+   assert.equal(await row.evaluate(e=>e.tagName),'BUTTON','entire screenshot import row must be a native button');
+   if(target==='keyboard'){await row.focus();await page.keyboard.press('Enter')}
+   else if(target==='padding'){await row.click({position:{x:3,y:3}})}
+   else await page.locator('#manual '+target).tap();
+   assert.equal(await page.evaluate(()=>fixture.imageImports),before+1,'one picker request from '+target);
+   assert.equal(await page.evaluate(()=>page),'import');
+   assert.equal(await page.locator('#manual-amount').inputValue(),'12.34');
+   assert.equal(await page.locator('#manual-note').inputValue(),'截图导入前的手记草稿');
+  }
+ }
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{clearManualDraft();go('ledger')});
+ console.log('PASS screenshot import: full row, icon, title, subtitle, arrow, padding and keyboard open picker once; manual draft preserved');
  await page.evaluate(()=>{MonthlyBudget.update(310000);render()});assert.match(await page.locator('.budget-status').textContent(),/接近限额/);await capture(page,'budget-near-390');
  await page.evaluate(()=>{MonthlyBudget.update(200000);render()});assert.match(await page.locator('.budget-status').textContent(),/已超/);await capture(page,'budget-over-390');
  await page.evaluate(()=>{MonthlyBudget.update(0);render()});assert.match(await page.locator('.budget-label').textContent(),/设置支出限额/);

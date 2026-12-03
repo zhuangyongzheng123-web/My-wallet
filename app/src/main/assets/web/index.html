@@ -416,23 +416,23 @@
        </span>
       </label>
      </section>
-     <section class="entry-import">
-      <button aria-label="导入支付截图" onclick="newDraft();go('import');pickImage()" type="button">
+     <button class="entry-import" aria-label="导入支付截图" onclick="newDraft();go('import');pickImage()" type="button">
+      <span class="entry-import-icon" aria-hidden="true">
        <i aria-hidden="true" class="fa-solid fa-image">
        </i>
-      </button>
-      <div>
+      </span>
+      <span class="entry-import-copy">
        <b>
         AI 智能识别：导入账单截图
        </b>
        <small>
         选择单笔账单，识别后核对入账
        </small>
-      </div>
-      <span class="chevron">
+      </span>
+      <span class="chevron" aria-hidden="true">
        ›
       </span>
-     </section>
+     </button>
      <div class="manual-draft-actions"><span>关闭后自动保留草稿</span><button type="button" onclick="clearManualDraft()">清空草稿</button></div>
      <div class="entry-categories category-grid" id="category-grid">
      </div>
