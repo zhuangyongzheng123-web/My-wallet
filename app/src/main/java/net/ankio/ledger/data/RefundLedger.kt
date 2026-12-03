@@ -23,6 +23,7 @@ internal fun paymentProvider(capture: Capture): String? {
     return when {
         origin.contains("com.tencent.mm") || origin == "微信" || origin == "微信支付" -> "wechat"
         origin.contains("com.eg.android.alipaygphone") || origin == "支付宝" -> "alipay"
+        capture.source in setOf(Source.IMAGE,Source.OCR) && WechatIncomingTransfer.completed(capture.text) -> "wechat"
         capture.source in setOf(Source.IMAGE, Source.OCR) && capture.text.contains("微信") && !capture.text.contains("支付宝") -> "wechat"
         capture.source in setOf(Source.IMAGE, Source.OCR) && capture.text.contains("支付宝") && !capture.text.contains("微信") -> "alipay"
         else -> null

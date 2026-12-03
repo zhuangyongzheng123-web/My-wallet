@@ -332,6 +332,25 @@ class LedgerStore(context: Context, private val name: String = "ledger.db", priv
                 db.setTransactionSuccessful()
                 return result
             }
+            val receipts=if(!requireReview)incomingTransferCandidates(capture,bill) else emptyList()
+            if(receipts.size>1) {
+                db.setTransactionSuccessful();return IngestResult.Skipped("存在多笔相同时间和金额的收款，请打开原账单核对")
+            }
+            val receipt=receipts.singleOrNull()
+            if(receipt!=null) {
+                // A receipt has no sender name; only replace the parser's untouched fallback.
+                val sender=WechatIncomingTransfer.sender(capture.text)
+                val completed=receipt.copy(bill=receipt.bill.copy(
+                    transactionId=receipt.bill.transactionId?:bill.transactionId,
+                    merchant=if(receipt.bill.merchant=="微信收入" && sender==bill.merchant)sender else receipt.bill.merchant))
+                if(completed!=receipt)check(db.update("records",values(completed),"id=?",arrayOf(receipt.id.toString()))==1)
+                persistIdentities(db,receipt.id,(receipt.identities+incomingIdentities).distinct())
+                val supplemented=appendPaymentScreenshot(db,completed,capture,screenshot)
+                if(completed!=receipt)linkMerchantIcon(db,receipt.id,completed.bill.merchant,merchantIcon)
+                db.setTransactionSuccessful()
+                return if(completed!=receipt || supplemented)IngestResult.Saved(requireNotNull(get(receipt.id)),supplemented=supplemented)
+                    else IngestResult.DuplicateSkipped
+            }
             val identified=if(!requireReview && bill.reliable)identityMatch(db,capture,bill) else null
             if(identified!=null) {
                 val enriched=identified.identities!=get(identified.id)?.identities
@@ -811,6 +830,19 @@ class LedgerStore(context: Context, private val name: String = "ledger.db", priv
             (original.bill.refund?.originalAmountCents ?: original.bill.amountCents)==refund.originalAmountCents &&
             (original.bill.refund==null || validRefundSummary(original.bill)) &&
             (original.bill.transactionId.isNullOrBlank() || incoming.transactionId.isNullOrBlank() || refundIdentityMatches(original,incoming))
+    }
+
+    private fun incomingTransferCandidates(capture:Capture,bill:ParsedBill):List<LedgerRecord> {
+        if(!bill.reliable || !bill.timeExplicit || bill.direction!=Direction.INCOME ||
+            capture.source !in setOf(Source.OCR,Source.IMAGE) || paymentProvider(capture)!="wechat")return emptyList()
+        val amount=bill.amountCents?:return emptyList()
+        val key=WechatIncomingTransfer.identity(capture.text,amount)?:return emptyList()
+        return query("state='POSTED' AND direction='INCOME' AND amount=CAST(? AS INTEGER) AND occurred_at=?",
+            arrayOf(amount.toString(),bill.occurredAt.toString())).filter { old ->
+            old.capture.source in setOf(Source.OCR,Source.IMAGE) && paymentProvider(old.capture)=="wechat" &&
+                WechatIncomingTransfer.identity(old.capture.text,amount)==key && !identitiesConflict(old,capture,bill) &&
+                (old.bill.transactionId.isNullOrBlank() || bill.transactionId.isNullOrBlank() || old.bill.transactionId==bill.transactionId)
+        }
     }
 
     private fun isAutomaticPayment(record:LedgerRecord):Boolean = record.state==RecordState.POSTED &&
