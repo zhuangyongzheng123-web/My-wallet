@@ -1,16 +1,18 @@
 <p align="center">
-  <img src=".github/branding/huayoupu-icon.png" width="88" height="88" alt="花有谱" />
+  <img src=".github/branding/my-wallet-icon.png" width="88" height="88" alt="My wallet" />
 </p>
 
-<h1 align="center">花有谱 · Huayoupu</h1>
+<h1 align="center">My wallet</h1>
 
-<p align="center"><strong>少点手动，收支有谱。</strong></p>
+<p align="center"><strong>日常收支，清楚记录。</strong></p>
 
 <p align="center">支付后自动识别记账，漏记时摇一摇补录。识别、账本和统计都在本机完成，无需账号或服务器。</p>
 
 <p align="center">Android 11+ · 离线 OCR · 本地账本 · GPL-3.0-only</p>
 
-<p align="center"><a href="https://github.com/AldenHe/huayoupu-ledger/releases/latest">下载 Android APK</a> · <a href="https://github.com/AldenHe/huayoupu-ledger/actions/workflows/android.yml">构建与测试</a></p>
+<p align="center"><a href="https://github.com/zhuangyongzheng123-web/My-wallet/releases/latest">下载 Android APK</a> · <a href="https://github.com/zhuangyongzheng123-web/My-wallet/actions/workflows/android.yml">构建与测试</a></p>
+
+本项目基于花有谱 v0.5.114 源码维护，自 2026-12-03 起更名为 My wallet 并使用新图标。上游来源与许可见 [NOTICE.md](NOTICE.md)。本轮仅更新源码，尚未生成更名后的安装包。
 
 ## 能做什么
 
@@ -99,7 +101,7 @@ V6 Tiny 的检测与识别权重合计约 **5.95 MiB**，V5 mobile 约 **20.37 M
 
 部分微信支付成功页在普通无障碍服务下只返回空根节点，单纯补读取 flags 仍然无效。我们做过同一真机成功页的只读 **A→B→A** 对照：保持诊断逻辑、权限与 flags 相同，仅更换服务完整类名，普通入口的有效采样均为 **1 个空节点**，兼容入口的 8 次采样均读到 **32 个节点**及“支付成功”“完成”，换回后再次为空。
 
-当前使用沿用 `SelectToSpeakService` 完整类名的[兼容入口](app/src/main/java/com/google/android/accessibility/selecttospeak/SelectToSpeakService.kt)，内部继承花有谱自己的识别服务；系统中仍显示“花有谱 · 页面识别”，`isAccessibilityTool=false`。这项适配未引入 Google 代码或系统权限；微信内部判断机制并未公开，对照结果只证明已测环境中的类名差异有效。
+当前使用沿用 `SelectToSpeakService` 完整类名的[兼容入口](app/src/main/java/com/google/android/accessibility/selecttospeak/SelectToSpeakService.kt)，内部继承My wallet自己的识别服务；系统中仍显示“My wallet · 页面识别”，`isAccessibilityTool=false`。这项适配未引入 Google 代码或系统权限；微信内部判断机制并未公开，对照结果只证明已测环境中的类名差异有效。
 
 支付成功页到本地账本的流程为：
 
@@ -111,7 +113,7 @@ V6 Tiny 的检测与识别权重合计约 **5.95 MiB**，V5 mobile 约 **20.37 M
 
 ## 开始使用
 
-1. 从 [最新 Release](https://github.com/AldenHe/huayoupu-ledger/releases/latest) 下载 `arm64-v8a.apk` 并安装，在「我的」开启微信 / 支付宝自动识别或摇一摇，按引导完成授权。
+1. 从 [最新 Release](https://github.com/zhuangyongzheng123-web/My-wallet/releases/latest) 下载 `arm64-v8a.apk` 并安装，在「我的」开启微信 / 支付宝自动识别或摇一摇，按引导完成授权。
 2. 在支持的支付成功页完成自动记账；漏记时用摇一摇、截图导入或手动补记。
 3. 回到账本核对记录；换机或卸载前，从「账单与备份」导出完整备份。
 
@@ -123,4 +125,4 @@ V6 Tiny 的检测与识别权重合计约 **5.95 MiB**，V5 mobile 约 **20.37 M
 
 ## 社区交流
 
-[LINUX DO](https://linux.do/) · 真诚、友善、团结、专业。欢迎佬友交流使用体验、反馈问题，一起改进花有谱。
+[LINUX DO](https://linux.do/) · 真诚、友善、团结、专业。欢迎佬友交流使用体验、反馈问题，一起改进My wallet。

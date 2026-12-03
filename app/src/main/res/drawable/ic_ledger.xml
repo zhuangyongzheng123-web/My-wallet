@@ -1,1 +1,1 @@
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/huayoupu_monochrome" android:gravity="fill" />
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@drawable/my_wallet_monochrome" /></layer-list>
