@@ -401,7 +401,8 @@ class MainActivity : Activity() {
         },if(selected==LedgerCsvExport.Format.QIANJI)CSV_QIANJI_REQUEST else CSV_GENERAL_REQUEST)
     }
     fun importBills() { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        type="*/*";putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("text/csv","text/comma-separated-values","application/csv","application/octet-stream"))
+        type="*/*";putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("text/csv","text/comma-separated-values","application/csv","application/octet-stream",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
         addCategory(Intent.CATEGORY_OPENABLE)
     }, CSV_IMPORT_REQUEST) }
 
@@ -415,28 +416,49 @@ class MainActivity : Activity() {
         val sheet=MintDialog(this,"导入账单预览",preview.format)
         csvPreviewSheet=sheet
         sheet.dialog.setOnDismissListener { if(csvPreviewSheet===sheet)csvPreviewSheet=null }
-        sheet.content.addView(sheet.text("共 ${preview.total} 笔 · 可导入 ${preview.ready} 笔",20,MintDialog.INK,true))
-        sheet.content.addView(sheet.text("重复 ${preview.duplicates} 笔 · 无效 ${preview.errors.size} 笔",14,MintDialog.MUTED).apply { setPadding(0,sheet.dp(8),0,sheet.dp(8)) })
-        for(record in preview.samples)sheet.content.addView(sheet.text("${java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(java.util.Date(record.bill.occurredAt))}  ${record.bill.merchant.take(20)}  ${if(record.bill.direction==net.ankio.ledger.core.Direction.INCOME)"收入" else "支出"} ¥${net.ankio.ledger.core.Money.display(record.bill.amountCents!!)}",13,MintDialog.INK))
+        sheet.content.addView(sheet.text("共 ${preview.total} 笔 · 可入账 ${preview.ready-preview.review} 笔",20,MintDialog.INK,true))
+        sheet.content.addView(sheet.text("待确认 ${preview.review} 笔 · 重复 ${preview.duplicates} 笔\n跳过 ${preview.skipped.size} 笔 · 冲突 ${preview.conflicts.size} 笔 · 无效 ${preview.errors.size} 笔",14,MintDialog.MUTED).apply { setPadding(0,sheet.dp(8),0,sheet.dp(8)) })
+        for(record in preview.samples) {
+            val direction=when(record.bill.direction) { net.ankio.ledger.core.Direction.INCOME -> "收入";net.ankio.ledger.core.Direction.EXPENSE -> "支出";else -> "方向待核对" }
+            val amount=record.bill.amountCents?.let { "¥${net.ankio.ledger.core.Money.display(it)}" } ?: "金额待核对"
+            sheet.content.addView(sheet.text("${java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(java.util.Date(record.bill.occurredAt))}  ${record.bill.merchant.take(20)}  $direction $amount${if(record.state==net.ankio.ledger.core.RecordState.REVIEW)" · 待确认" else ""}",13,MintDialog.INK))
+        }
         if(preview.errors.isNotEmpty()) {
             sheet.label("以下无效行将跳过")
             preview.errors.take(4).forEach { sheet.content.addView(sheet.text("第 ${it.row} 行：${it.message}",13,MintDialog.MUTED)) }
             if(preview.errors.size>4)sheet.content.addView(sheet.text("另有 ${preview.errors.size-4} 行无效",13,MintDialog.MUTED))
         }
-        sheet.content.addView(sheet.text("按表头自动匹配字段；重复账单跳过，已有账单不覆盖。账户和图片不从 CSV 导入，识别开关保持当前设置。钱迹模板需为最终人民币金额；零金额退款请用 My wallet 通用 CSV。",12,MintDialog.MUTED).apply { setPadding(0,sheet.dp(16),0,0) })
-        if(preview.ready>0)sheet.action("确认导入 ${preview.ready} 笔",true) {
+        val details=preview.pending.map { it.copy(message="待确认：${it.message}") }+
+            preview.skipped.map { it.copy(message="跳过：${it.message}") }+
+            preview.conflicts.map { it.copy(message="冲突：${it.message}") }+preview.errors.map { it.copy(message="无效：${it.message}") }
+        if(details.isNotEmpty())sheet.action("查看处理明细（${details.size} 笔）") { importDetails(details.sortedBy { it.row },0) }
+        sheet.content.addView(sheet.text(if(document.provider!=null)
+            "待确认记录导入后出现在“待确认”，确认前不计入收支。充值、提现、借还款和明确的理财本金流动跳过；退款仅在证据完整时抵扣原支出。重复账单跳过，冲突不覆盖已有账单。导入不调整当前账户余额，不改变识别设置。"
+            else "按表头自动匹配字段；重复账单跳过，已有账单不覆盖。账户和图片不从 CSV 导入，识别开关保持当前设置。钱迹模板需为最终人民币金额；零金额退款请用 My wallet 通用 CSV。",12,MintDialog.MUTED).apply { setPadding(0,sheet.dp(16),0,0) })
+        if(preview.ready>0)sheet.action("确认导入 ${preview.ready} 笔${if(preview.review>0)"（含待确认）" else ""}",true) {
             sheet.dismiss()
             launchFileOperation {
                 dispatch("fileOperation",JSONObject.quote("正在导入账单"))
                 try {
                     val result=withContext(Dispatchers.IO) { ensureActive();LedgerCsvImport.apply(ledger.store,document) }
-                    ledger.changed();message("已导入 ${result.imported} 笔，跳过 ${result.duplicates+result.invalid} 笔")
+                    ledger.changed();message("已导入 ${result.imported} 笔${if(result.review>0)"（待确认 ${result.review} 笔）" else ""}，跳过 ${result.duplicates+result.invalid+result.skipped+result.conflicts} 笔")
                 } catch(cancelled:CancellationException) { throw cancelled }
                 catch(_:Exception) { message("导入失败，账单未修改") }
                 finally { dispatch("fileOperation","null") }
             }
         }
         sheet.action(if(preview.ready>0)"取消" else "关闭") { sheet.dismiss() }
+        sheet.show()
+    }
+    private fun importDetails(details:List<LedgerCsvImport.RowError>,offset:Int) {
+        val end=minOf(offset+100,details.size)
+        val sheet=MintDialog(this,"导入处理明细","第 ${offset+1}–$end 条，共 ${details.size} 条")
+        details.subList(offset,end).forEach { row ->
+            sheet.content.addView(sheet.text("第 ${row.row} 行：${row.message}",14,MintDialog.INK).apply { setPadding(0,0,0,sheet.dp(12)) })
+        }
+        if(end<details.size)sheet.action("下一页") { sheet.dismiss();importDetails(details,end) }
+        if(offset>0)sheet.action("上一页") { sheet.dismiss();importDetails(details,maxOf(0,offset-100)) }
+        sheet.action("返回预览") { sheet.dismiss() }
         sheet.show()
     }
     private fun exportDiagnostics() { startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -453,7 +475,7 @@ class MainActivity : Activity() {
         val uri=data?.data ?: return
         when(requestCode) {
             CSV_IMPORT_REQUEST -> launchFileOperation {
-                dispatch("fileOperation",JSONObject.quote("正在检查 CSV"))
+                dispatch("fileOperation",JSONObject.quote("正在检查账单文件"))
                 try {
                     val result=withContext(Dispatchers.IO) {
                         val document=(contentResolver.openInputStream(uri) ?: error("无法读取文件")).use { LedgerCsvImport.read(it) }
@@ -461,7 +483,7 @@ class MainActivity : Activity() {
                     }
                     previewBills(result.first,result.second)
                 } catch(cancelled:CancellationException) { throw cancelled }
-                catch(error:Exception) { message(error.message?.take(70) ?: "CSV 无法读取，请检查格式") }
+                catch(error:Exception) { message(error.message?.take(90) ?: "账单文件无法读取，请选择原始 XLSX 或 CSV") }
                 finally { dispatch("fileOperation","null") }
             }
             DIAGNOSTICS_REQUEST -> launchFileOperation {
