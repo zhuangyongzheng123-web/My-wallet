@@ -31,8 +31,12 @@ __pycache__/
 !.env.example
 # Impeccable: design assets (PRODUCT.md, DESIGN.md, config.json, surfaces/,
 # design.json, live/config.json) stay in version control; local runtime state
-# and per-developer overrides do not. questions/, mocks/, review/ and critique
-# snapshots ignore themselves via .gitignore files the tool writes.
+# and per-developer overrides do not.
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/critique/
+.impeccable/hook.cache.json
 .impeccable/config.local.json
 .impeccable/reference/
 .impeccable/live/sessions/
