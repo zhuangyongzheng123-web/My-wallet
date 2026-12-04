@@ -345,6 +345,12 @@
       <button id="hide-from-recents" type="button" class="switch" role="switch" aria-checked="false" aria-label="从最近任务列表隐藏" aria-describedby="recents-description"></button>
      </div>
     </section>
+    <section class="card app-update-setting" aria-labelledby="app-update-title">
+     <div class="app-update-heading"><div><h2 id="app-update-title">应用更新</h2><p id="app-update-current">查看当前版本与更新</p></div><button id="app-update-open" type="button">检查更新</button></div>
+     <p id="app-update-status" role="status" aria-live="polite">点击检查新版本</p>
+     <div class="app-update-auto"><span id="app-update-auto-label">启动时检查更新</span><button id="app-update-auto" type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="app-update-auto-label" aria-describedby="app-update-auto-description"></button></div>
+     <p id="app-update-auto-description">每天检查一次，仅提醒，由你决定下载和安装。</p>
+    </section>
     <button class="about-app" onclick="about()">关于 My wallet</button>
     <nav aria-label="主导航" class="bottom-nav">
      <button aria-label="首页" class="nav-item" onclick="go('ledger')">
@@ -720,5 +726,6 @@
    <script src="app.js">
   </script>
   <script src="permission.js"></script>
+  <script src="app-update.js"></script>
  </body>
 </html>

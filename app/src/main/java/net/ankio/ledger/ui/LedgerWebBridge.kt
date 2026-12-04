@@ -35,6 +35,21 @@ class LedgerWebBridge(private val activity: MainActivity) {
     fun snapshot(): String = buildSnapshot().toString()
 
     @JavascriptInterface
+    fun updateState(): String = app.updates.snapshot()
+
+    @JavascriptInterface
+    fun checkAppUpdate() = onMain { app.updates.check() }
+
+    @JavascriptInterface
+    fun downloadAppUpdate() = onMain { app.updates.download() }
+
+    @JavascriptInterface
+    fun installAppUpdate() = onMain { app.updates.install(activity) }
+
+    @JavascriptInterface
+    fun setAutoUpdateCheck(enabled: Boolean) = onMain { app.updates.setAutomatic(enabled) }
+
+    @JavascriptInterface
     fun setHideFromRecents(hidden: Boolean) = onMain {
         runCatching { activity.recentTaskVisibility.setHidden(activity, hidden) }
             .onFailure { activity.message(it.message ?: "最近任务设置失败，请重试") }

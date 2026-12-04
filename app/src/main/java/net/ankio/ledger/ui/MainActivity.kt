@@ -188,6 +188,7 @@ class MainActivity : Activity() {
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
                     ready = true
+                    dispatch("appUpdate", ledger.updates.snapshot())
                     dispatch("fontScale", resources.configuration.fontScale.toString())
                     savedPageState?.let { state -> dispatch("restoreState", state) }
                     savedPageState = null
@@ -219,6 +220,8 @@ class MainActivity : Activity() {
         requestFeedbackPermission()
         webView.loadUrl("$localOrigin/web/index.html")
         uiScope.launch { ledger.revision.collect { refresh() } }
+        uiScope.launch { ledger.updates.state.collect { dispatch("appUpdate", ledger.updates.snapshot()) } }
+        uiScope.launch { delay(3000); ledger.updates.check(automatic = true) }
         uiScope.launch {
             ledger.importer.state.collect { state -> renderImportState(state) }
         }

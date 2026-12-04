@@ -7,7 +7,7 @@
 <p align="center"><strong>日常收支，清楚记录。</strong></p>
 <p align="center">Android 本地记账应用 · 微信 / 支付宝页面识别 · 离线 OCR · 无需注册</p>
 <p align="center">
-  <a href="https://github.com/zhuangyongzheng123-web/My-wallet/releases/latest">下载最新版本</a> ·
+  <a href="https://github.com/zhuangyongzheng123-web/My-wallet-releases/releases/latest">下载最新版本</a> ·
   <a href=".github/RELEASE_NOTES.md">更新说明</a> ·
   <a href=".github/REFERENCE.md">使用与构建说明</a>
 </p>
@@ -18,12 +18,14 @@ My wallet 帮你记录日常收入与支出：在受支持的微信、支付宝�
 
 ## 下载与开始使用
 
-1. 在 [Releases](https://github.com/zhuangyongzheng123-web/My-wallet/releases/latest) 下载 **`My-wallet-1.0.0-arm64-v8a.apk`** 并安装。
+1. 在[公开下载页](https://github.com/zhuangyongzheng123-web/My-wallet-releases/releases/latest)下载最新的 **`My-wallet-版本号-arm64-v8a.apk`** 并安装。GitHub 直连不通时，可尝试下载链接的公共加速入口；可用性随网络变化。
 2. 打开「我的」，开启需要的微信 / 支付宝自动识别，按应用引导授予页面识别等权限。
 3. 在受支持的支付成功页完成付款，或在微信确认收款后停留在收款结果页，等待识别结果；漏记时可摇一摇、导入账单截图或手动补记。
 4. 在账本中核对金额、交易对象、时间和账户。换机、卸载或大版本升级前，先从「账单与备份」导出完整 ZIP 备份。
 
-v1.0.0 的安装包使用 Release 构建，关闭调试并启用代码与资源裁剪。沿用本项目此前测试包的签名，包名保持 `net.ankio.ledger`，版本号提升为 `1.0.0`（versionCode 121）。如果你安装的是其他来源或其他签名的版本，请先备份；签名不同的 APK 无法直接覆盖安装。
+安装包使用 Release 构建，关闭调试并启用代码与资源裁剪，沿用本项目此前测试包的签名，包名保持 `net.ankio.ledger`。当前源码版本为 `1.0.1`（versionCode 122）。如果你安装的是其他来源或其他签名的版本，请先备份；签名不同的 APK 无法直接覆盖安装。
+
+从 1.0.1 起，「我的 → 应用更新」支持检查新版、查看更新说明、下载进度和系统确认安装；启动时检查可关闭。1.0.0 用户需要先手动安装一次带更新入口的版本。公开下载仓库提供 APK 和对应源码 ZIP，开发仓库及历史保持私有。发布方式见[应用更新说明](.github/APP_UPDATES.md)。
 
 ## 主要功能
 
@@ -38,6 +40,7 @@ v1.0.0 的安装包使用 Release 构建，关闭调试并启用代码与资源�
 | 汇总与导出 | 按日期和筛选条件汇总账单，导出 PNG、Excel 或 PDF 与图片凭证 ZIP 材料包。 |
 | 备份与迁移 | 完整 ZIP 备份与恢复、CSV 导入导出，支持钱迹模板。 |
 | 最近任务隐藏 | 「我的」中独立开启或关闭；设置持久保存，重新从桌面打开可恢复页面与手动记账草稿。 |
+| 应用更新 | 检查新版本、查看说明、下载及校验安装包，再交给 Android 确认安装；可关闭启动时检查。 |
 
 ## 界面预览
 
@@ -61,6 +64,8 @@ v1.0.0 的安装包使用 Release 构建，关闭调试并启用代码与资源�
 ## 隐私与技术实现
 
 应用使用 Kotlin 和 Android WebView，离线识别采用 PaddleOCR V6 Tiny。当前识别流程、账本和统计不依赖网络服务器；截图与识别结果保存在应用本地。权限按所选功能引导授权，通知与结果卡片的展示取决于系统能力和授权。
+
+应用更新会访问 GitHub 或第三方公共加速服务，发送必要的网络请求，不上传账本、截图或识别结果。可在「我的」中关闭启动时检查；仍可手动检查。更新服务不保证所有大陆网络始终可用，下载安装不代表自动安装，最终由系统和用户确认。
 
 模型与原生运行库使用固定版本和校验值；本项目进行运行库裁剪、内存和账单字段解析优化，**没有进行模型权重微调训练**。历史 OCR 对比样本及测试条件见 [技术参考](.github/REFERENCE.md#ocr-选型调优与测试)，不代表所有手机和账单页面的识别准确率。
 
