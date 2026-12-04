@@ -53,6 +53,7 @@ class LedgerApp : Application() {
         }
     }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val updates by lazy { net.ankio.ledger.update.AppUpdates(this) }
     internal val taskRecovery = CompletableDeferred<Unit>()
     val revision = MutableStateFlow(0L)
     val store by lazy { LedgerStore(this) }
