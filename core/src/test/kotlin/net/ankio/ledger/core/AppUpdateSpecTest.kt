@@ -17,7 +17,7 @@ class AppUpdateSpecTest {
 
     @Test fun acceptsOnlyCanonicalReleaseAsset() {
         listOf("http://github.com/a.apk", "https://evil.example/a.apk", valid.apkUrl + "?redirect=evil",
-            valid.apkUrl.replace("1.0.2", "1.0.3"), valid.apkUrl.replace("My-wallet-releases", "My-wallet"))
+            valid.apkUrl.replace("1.0.2", "1.0.3"), valid.apkUrl.replace("/My-wallet/releases/", "/My-wallet-releases/releases/"))
             .forEach { rejected(valid.copy(apkUrl = it)) }
     }
 

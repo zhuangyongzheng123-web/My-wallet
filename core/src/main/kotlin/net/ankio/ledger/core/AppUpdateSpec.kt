@@ -28,7 +28,7 @@ data class AppUpdateSpec(
     fun newerThan(installedCode: Long) = versionCode > installedCode
 
     companion object {
-        const val REPOSITORY = "zhuangyongzheng123-web/My-wallet-releases"
+        const val REPOSITORY = "zhuangyongzheng123-web/My-wallet"
         const val RELEASE_BASE = "https://github.com/$REPOSITORY/releases"
         const val MAX_APK_BYTES = 100L * 1024 * 1024
 

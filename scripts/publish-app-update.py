@@ -12,7 +12,8 @@ import re
 import subprocess
 import zipfile
 
-REPO = 'zhuangyongzheng123-web/My-wallet-releases'
+REPO = 'zhuangyongzheng123-web/My-wallet'
+LEGACY_REPO = 'zhuangyongzheng123-web/My-wallet-releases'
 CERTIFICATE = '6ddfa89fdeda0b1edc6e7d27a2ec257b6b9f1f7716ef2e10f5c9b363901217fb'
 
 
@@ -35,7 +36,8 @@ def main():
     parser.add_argument('--apk', required=True, type=Path)
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--notes', required=True, type=Path, help='Plain-language release notes; also shown in the app.')
-    parser.add_argument('--source-commit', required=True, help='Full commit of the private development repository.')
+    parser.add_argument('--source-commit', required=True, help='Full commit of the development repository.')
+    parser.add_argument('--legacy-bridge', action='store_true', help='Publish the migration update to the legacy repository, keeping its canonical URLs.')
     parser.add_argument('--sdk', type=Path, default=os.environ.get('ANDROID_HOME'))
     parser.add_argument('--build-tools', default='36.0.0')
     parser.add_argument('--dry-run', action='store_true')
@@ -75,10 +77,14 @@ def main():
         assert re.search(rf'versionCode\s*=\s*{code}\b', config), 'Source version code mismatch'
         assert re.search(rf'versionName\s*=\s*"{re.escape(version)}"', config), 'Source version mismatch'
         assert hashlib.sha256(archive.read('LICENSE')).hexdigest() == 'c7a7e34f4d1989d6ece859e33c2b484d6f09805f15997f8c799c6619437ec0d4'
-    output = apk.parent
+    repo = LEGACY_REPO if args.legacy_bridge else REPO
+    if args.legacy_bridge:
+        assert (version, code) == ('1.0.4', 125), 'Only the 1.0.4 migration bridge belongs in the legacy repository'
+    output = apk.parent / 'legacy-update' if args.legacy_bridge else apk.parent
+    output.mkdir(parents=True, exist_ok=True)
     metadata = dict(schemaVersion=1, packageName=package[1], versionName=version, versionCode=code,
                     minSdk=min_sdk, abi='arm64-v8a', bytes=apk.stat().st_size, sha256=sha256(apk),
-                    apkUrl=f'https://github.com/{REPO}/releases/download/v{version}/{apk.name}',
+                    apkUrl=f'https://github.com/{repo}/releases/download/v{version}/{apk.name}',
                     notes=notes, sourceCommit=args.source_commit)
     latest = output / 'latest.json'
     latest.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -90,26 +96,26 @@ def main():
         print('Dry run: metadata prepared; nothing uploaded.')
         return
     tag = f'v{version}'
-    existing = subprocess.run(['gh', 'release', 'view', tag, '--repo', REPO], capture_output=True)
+    existing = subprocess.run(['gh', 'release', 'view', tag, '--repo', repo], capture_output=True)
     assert existing.returncode != 0, 'Release already exists; do not replace published update files'
-    repository = json.loads(command(['gh', 'api', f'repos/{REPO}']))
+    repository = json.loads(command(['gh', 'api', f'repos/{repo}']))
     branch = repository['default_branch']
-    revision = json.loads(command(['gh', 'api', f'repos/{REPO}/git/ref/heads/{branch}']))['object']['sha']
-    tag_ref = subprocess.run(['gh', 'api', f'repos/{REPO}/git/ref/tags/{tag}'], capture_output=True)
+    revision = json.loads(command(['gh', 'api', f'repos/{repo}/git/ref/heads/{branch}']))['object']['sha']
+    tag_ref = subprocess.run(['gh', 'api', f'repos/{repo}/git/ref/tags/{tag}'], capture_output=True)
     if tag_ref.returncode != 0:
-        api(f'repos/{REPO}/git/refs', {'ref': f'refs/tags/{tag}', 'sha': revision})
+        api(f'repos/{repo}/git/refs', {'ref': f'refs/tags/{tag}', 'sha': revision})
     # Create a complete draft, then compare GitHub's digests before making it latest.
-    command(['gh', 'release', 'create', tag, *assets, '--repo', REPO, '--draft', '--verify-tag', '--title', f'My wallet {version}', '--notes-file', notes_path])
-    release = json.loads(command(['gh', 'release', 'view', tag, '--repo', REPO, '--json', 'assets,isDraft,databaseId']))
+    command(['gh', 'release', 'create', tag, *assets, '--repo', repo, '--draft', '--verify-tag', '--title', f'My wallet {version}', '--notes-file', notes_path])
+    release = json.loads(command(['gh', 'release', 'view', tag, '--repo', repo, '--json', 'assets,isDraft,databaseId']))
     assert release['isDraft'] and {asset['name'] for asset in release['assets']} == {p.name for p in assets}
     for asset in release['assets']:
-        path = output / asset['name']
+        path = next(path for path in assets if path.name == asset['name'])
         assert asset['size'] == path.stat().st_size and asset['digest'] == 'sha256:' + sha256(path), 'Remote artifact mismatch; draft left unpublished'
     result = json.loads(subprocess.check_output(['gh', 'api', '--method', 'PATCH',
-                        f'repos/{REPO}/releases/{release["databaseId"]}', '--input', '-'],
+                        f'repos/{repo}/releases/{release["databaseId"]}', '--input', '-'],
                         input=json.dumps({'draft': False, 'make_latest': 'true'}).encode('utf-8')))
     assert not result['draft'] and result['tag_name'] == tag, 'Publication not confirmed'
-    print(f'Published: https://github.com/{REPO}/releases/tag/{tag}')
+    print(f'Published: https://github.com/{repo}/releases/tag/{tag}')
 
 
 if __name__ == '__main__':
