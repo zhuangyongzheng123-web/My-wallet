@@ -19,7 +19,6 @@
 - 一个任务一条分支，任务完成即合入 `ui-redesign`，分支保留到合并后删除。
 - 禁止两个 Worker 同时检出同一条可写分支。需要并行就在不同分支 + 不同 Worktree。
 - 禁止直接提交到 `main`，禁止把任务分支直接合进 `main`。
-- 已有分支 `zhuangyongzheng123-web/gulper` 及其 Worktree 目前空闲（与基线同提交、无改动），不分配给新任务前先由用户决定保留或删除。
 
 ## 2. Worktree
 
@@ -78,15 +77,13 @@ C:/Users/Mr.zhuang/orca/workspaces/My wallet/<task>
 - 不删除既有业务功能。移除或替换功能属于产品决策，先问用户。
 - 任何可能影响现有数据的操作（清库、改表、批量重写记录）先备份并获批准。
 
-## 7. 待用户确认的收尾动作
+## 7. 项目清理
 
-以下动作都还没执行：
+日常只保留主工作目录 `D:/My wallet`，以及 `main`、`ui-redesign` 两条长期本地分支。任务分支完成合并后，确认无未提交源码，再移除工作树并用 `git branch -d` 删除已合并的本地分支；远端分支、标签和发布附件不随本地清理删除。
 
-1. `git tag baseline-0.5.114 54e8c72` 并推送，作为改造前的可回退锚点。
-2. 从 `main` 创建 `ui-redesign` 分支并推送。
-3. 提交 `PRODUCT.md`（目前未跟踪）。
-4. ~~修改 `.gitignore`~~ 已完成：整目录忽略的 `.impeccable/` 换成只忽略本地运行时与 `config.local.json`。
-5. 决定 `zhuangyongzheng123-web/gulper` Worktree 的去留。
+保留源码、测试、构建和发布脚本、锁文件、第三方运行时及许可、产品和设计文档、README 使用的图像；本地 `output/releases/` 只保留最新版本的交付文件。签名材料保存在项目目录之外，不随清理移动或删除。
+
+可删除模块及根目录的 `build/`、项目级 `.gradle/` 和 `.kotlin/`、测试截图、临时日志、旧调试包与重复的历史交付包。`.tools/ocr-ab`、`.tools/ocr-native` 是当前构建需要的本地输入，必须保留或按 README 重新准备；主目录不得依赖即将删除的工作树。系统工具链和 D 盘共享依赖缓存不属于本项目清理范围。
 
 ## 8. 命令速查
 
