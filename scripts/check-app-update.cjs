@@ -22,7 +22,7 @@ const {fixture,readability}=require('./check-daily-ledger.cjs');
  await render({status:'ready',version:'1.0.2'});assert.equal(await page.locator('#sheet').getAttribute('open'),null);await page.locator('#app-update-open').click();await page.locator('#app-update-action').click();assert.equal(await page.evaluate(()=>updateCalls.at(-1)),'installAppUpdate');
  await render({status:'permission',version:'1.0.2',message:'请允许安装应用'});assert.equal(await page.locator('#app-update-action').innerText(),'继续安装');
  await page.evaluate(()=>showSheet('其他功能','<p id="other-feature">其他功能内容</p>'));await render({status:'downloading',progress:65});assert.equal(await page.locator('#other-feature').innerText(),'其他功能内容');
- await page.evaluate(()=>closeSheet(false));await page.locator('#app-update-auto').click();assert.deepEqual(await page.evaluate(()=>updateCalls.at(-1)),['auto',false]);
+ await page.evaluate(()=>closeSheet(false));await page.locator('#app-update-open').click();await page.locator('#app-update-auto').click();assert.deepEqual(await page.evaluate(()=>updateCalls.at(-1)),['auto',false]);
  await render({status:'error',autoCheck:false});assert.equal(await page.locator('#app-update-auto').getAttribute('aria-checked'),'false');
  const dir=path.resolve(__dirname,'../.impeccable/review');fs.mkdirSync(dir,{recursive:true});
  for(const width of [320,390,430]){
@@ -35,7 +35,7 @@ const {fixture,readability}=require('./check-daily-ledger.cjs');
   assert.deepEqual(await page.evaluate(readability),[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await page.locator('.app-update-version').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),27);
   await page.screenshot({path:path.join(dir,`app-update-detail-${width}.png`)});await page.evaluate(()=>closeSheet(false));
-  await page.locator('#app-update-current').evaluate(e=>e.closest('.app-update-setting').scrollIntoView({block:'center'}));await page.screenshot({path:path.join(dir,`app-update-settings-${width}.png`)});
+  await page.locator('#app-update-open').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,`app-update-settings-${width}.png`)});
  }
  await page.locator('#app-update-open').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,'app-update-settings.png')});
  assert.deepEqual(errors,[]);console.log('PASS update actions, permission state, error retry, persisted toggle display, escaped notes, background progress, shared sheet isolation and 320/390/430px large-text readability');

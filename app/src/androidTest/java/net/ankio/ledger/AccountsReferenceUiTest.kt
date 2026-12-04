@@ -51,7 +51,7 @@ class AccountsReferenceUiTest {
                 assertEquals("8",web.value("document.querySelectorAll('#category-grid button').length"))
                 web.run("document.getElementById('manual-amount').value='50.25';document.getElementById('manual-note').value='合成指定时间收入';RecordExperience.setManualAccount('${b.uid}');document.getElementById('manual-time').value=localTime($stamp);document.getElementById('manual-time').dispatchEvent(new Event('change'))")
                 shot(app,scenario,web,"income")
-                assertEquals("true",web.value("(()=>{const g=document.getElementById('category-grid').getBoundingClientRect(),k=document.querySelector('#manual .entry-keyboard').getBoundingClientRect();return [...document.querySelectorAll('#category-grid button')].every(e=>{const r=e.getBoundingClientRect();return r.top>=g.top && r.bottom<=g.bottom && r.bottom<=k.top})})()"))
+                assertEquals("true",web.value("(()=>{const g=document.getElementById('category-grid').getBoundingClientRect(),k=document.querySelector('#manual .manual-body').getBoundingClientRect();return [...document.querySelectorAll('#category-grid button')].every(e=>{const r=e.getBoundingClientRect();return r.top>=g.top && r.bottom<=g.bottom && r.bottom<=k.bottom})})()"))
                 web.run("document.getElementById('manual-account').click()")
                 shot(app,scenario,web,"income-account-picker")
                 web.run("closeSheet(false)")

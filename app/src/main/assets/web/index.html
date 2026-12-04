@@ -271,6 +271,13 @@
      <button id="settings-help" onclick="settingsHelp()" aria-label="查看记账使用说明"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></button>
     </header>
     <section class="card payment-settings"><h2>支付自动识别</h2><p>付款记支出，微信确认收款记收入</p><div class="payment-apps"><div class="payment-app"><span class="payment-logo wechat"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="13" cy="13" rx="10" ry="8" fill="white"></ellipse><path d="M6 18L5 23L11 20" fill="white"></path><ellipse cx="22" cy="21" rx="8" ry="6.5" fill="#c8f5d0"></ellipse><path d="M25 25L29 28L28 23" fill="#c8f5d0"></path><circle cx="9" cy="11" r="1" fill="#28ab50"></circle><circle cx="16" cy="11" r="1" fill="#28ab50"></circle><circle cx="19" cy="20" r="1" fill="#28ab50"></circle><circle cx="25" cy="20" r="1" fill="#28ab50"></circle></svg></span><span>微信</span><button class="switch off" role="switch" aria-checked="false" aria-label="微信支付自动识别" data-payment-app="com.tencent.mm"></button></div><div class="payment-app"><span class="payment-logo payment-alipay" aria-hidden="true">支</span><span>支付宝</span><button class="switch off" role="switch" aria-checked="false" aria-label="支付宝支付自动识别" data-payment-app="com.eg.android.AlipayGphone"></button></div></div><p class="payment-note" id="automatic-status-label" role="status">ⓘ 首次开启，将引导设置模型与权限</p></section>
+    <template id="bank-capture-template"><div class="bank-capture-setting">
+     <div class="bank-capture-heading"><button id="bank-capture-configure" type="button">选择银行与授权 <span aria-hidden="true">›</span></button></div>
+     <p>识别银行提醒，按银行与卡尾号匹配账户。默认关闭。</p>
+     <div class="bank-capture-row"><div class="setting-copy"><h3 id="bank-notification-title">银行 App 通知</h3><p id="bank-notification-status" role="status">已关闭</p></div><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="bank-notification-title" aria-describedby="bank-notification-status" data-bank-channel="notification"></button></div>
+     <div class="bank-capture-row"><div class="setting-copy"><h3 id="bank-sms-title">银行消费短信</h3><p id="bank-sms-status" role="status">已关闭</p></div><button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="bank-sms-title" aria-describedby="bank-sms-status" data-bank-channel="sms"></button></div>
+     <p id="bank-capture-status" role="status">未匹配账户或疑似重复的交易，请到首页待确认核对。</p>
+    </div></template>
     <section class="shake">
      <svg aria-label="摇动手机识别消费" class="shake-illustration" fill="none" role="img" viewbox="0 0 150 125">
       <path d="M94 10C119 12 133 31 132 54" stroke="#dce8ff" stroke-linecap="round" stroke-width="5">
@@ -336,20 +343,14 @@
     </section>
     <section class="card account-preferences" aria-label="账户与偏好">
      <button id="bill-report-entry" type="button" onclick="BillReportUI.open()"><i aria-hidden="true" class="fa-solid fa-receipt"></i><b>账单汇总</b><span class="chevron">›</span></button>
-     <button id="backup"><i aria-hidden="true" class="fa-solid fa-folder-open"></i><b>账单与备份</b><span class="chevron">›</span></button>
+     <button id="bank-capture-open" type="button"><i aria-hidden="true" class="fa-solid fa-building-columns"></i><b>银行交易识别</b><span class="chevron">›</span></button>
+     <button id="app-update-open" type="button"><i aria-hidden="true" class="fa-solid fa-arrow-rotate-right"></i><b>应用更新</b><span class="chevron">›</span></button>
      <button class="privacy-banner" onclick="privacy()"><i aria-hidden="true" class="fa-solid fa-shield-halved"></i><b>数据与隐私</b><span class="chevron">›</span></button>
-    </section>
-    <section class="card recents-preference" aria-label="最近任务显示">
      <div class="recents-preference-row">
-      <div class="setting-copy"><h2 id="recents-title">从最近任务列表隐藏</h2><p id="recents-description">开启后不显示在最近任务列表中，仍可从桌面图标打开。</p></div>
+      <i aria-hidden="true" class="fa-solid fa-eye-slash"></i>
+      <div class="setting-copy"><h2 id="recents-title">从最近任务列表隐藏</h2><p id="recents-description">防止误清理应用后台，导致自动记账中断。</p></div>
       <button id="hide-from-recents" type="button" class="switch" role="switch" aria-checked="false" aria-label="从最近任务列表隐藏" aria-describedby="recents-description"></button>
      </div>
-    </section>
-    <section class="card app-update-setting" aria-labelledby="app-update-title">
-     <div class="app-update-heading"><div><h2 id="app-update-title">应用更新</h2><p id="app-update-current">查看当前版本与更新</p></div><button id="app-update-open" type="button">检查更新</button></div>
-     <p id="app-update-status" role="status" aria-live="polite">点击检查新版本</p>
-     <div class="app-update-auto"><span id="app-update-auto-label">启动时检查更新</span><button id="app-update-auto" type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="app-update-auto-label" aria-describedby="app-update-auto-description"></button></div>
-     <p id="app-update-auto-description">每天检查一次，仅提醒，由你决定下载和安装。</p>
     </section>
     <button class="about-app" onclick="about()">关于 My wallet</button>
     <nav aria-label="主导航" class="bottom-nav">
@@ -414,7 +415,7 @@
        <span>
         ¥
        </span>
-       <input aria-label="金额" id="manual-amount" aria-describedby="manual-amount-error" aria-invalid="false" inputmode="none" maxlength="14" placeholder="0" type="text"/>
+       <input aria-label="金额" id="manual-amount" aria-describedby="manual-amount-error" aria-invalid="false" aria-controls="manual-keyboard" aria-expanded="false" inputmode="none" maxlength="14" placeholder="0" type="text"/>
        <button aria-label="清空金额" onclick="clearManualAmount()" type="button">
         ×
        </button>
@@ -445,10 +446,15 @@
        ›
       </span>
      </button>
+     <div class="entry-file-actions">
+      <button id="import-ledger" class="entry-data-tools" type="button"><i aria-hidden="true" class="fa-solid fa-file-import"></i><b>导入账单</b><span class="chevron" aria-hidden="true">›</span></button>
+      <button id="backup" class="entry-data-tools" type="button"><i aria-hidden="true" class="fa-solid fa-folder-open"></i><b>导出与备份</b><span class="chevron" aria-hidden="true">›</span></button>
+     </div>
      <div class="manual-draft-actions"><span>关闭后自动保留草稿</span><button type="button" onclick="clearManualDraft()">清空草稿</button></div>
      <div class="entry-categories category-grid" id="category-grid">
      </div>
-     <div aria-label="金额数字键盘" class="entry-keyboard">
+    </form>
+     <div aria-label="金额数字键盘" id="manual-keyboard" class="entry-keyboard" hidden>
       <button aria-label="1" class="" onclick="manualKey('1')" type="button">
        1
       </button>
@@ -483,8 +489,8 @@
       <button aria-label="9" class="" onclick="manualKey('9')" type="button">
        9
       </button>
-      <button aria-label="保存" class="entry-save save-button" type="submit">
-       保存
+      <button aria-label="收起金额键盘" class="entry-keyboard-dismiss" type="button" onclick="setManualKeyboard(false)">
+       收起
       </button>
       <button aria-label="0" class="entry-zero" onclick="manualKey('0')" type="button">
        0
@@ -493,7 +499,7 @@
        00
       </button>
      </div>
-    </form>
+     <button aria-label="保存" class="entry-save save-button manual-save-action" form="manual-form" type="submit">保存入账</button>
    </section>
    <section aria-label="统计" class="screen app screen-stats" id="stats">
     <header class="v21-header">

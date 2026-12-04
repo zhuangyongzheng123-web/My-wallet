@@ -76,6 +76,8 @@ def main():
             inventory.append(entry)
         entry['original_notices'].append(dict(file=name, sha256=digest(target)))
     add_notice('MyWallet:Ledger:GPL-3.0-only', 'project-GPL-3.0.txt', ROOT / 'LICENSE')
+    for component, filename in [('SmartLedger', 'SmartLedger-MIT.txt'), ('SeamlessBookkeeping', 'SeamlessBookkeeping-MIT.txt')]:
+        add_notice(f'bank-recognition:{component}:MIT', filename, ROOT / 'third_party/bank-recognition' / filename)
     add_notice('PaddlePaddle:PaddleOCR:V6-Tiny', 'PaddleOCR-Apache-2.0.txt', ROOT / '.tools/ocr-ab/sdk/LICENSE')
     for notice in lock['notices']:
         coordinate = 'org.opencv:opencv:4.12.0-minimal' if notice['file'].startswith('OpenCV') else 'com.microsoft.onnxruntime:onnxruntime-android:1.21.1-reduced'

@@ -68,7 +68,8 @@ class ExecutionLogTest {
             val report=JSONObject(RecognitionDiagnostics.encode(app));assertEquals(2,report.getInt("version"))
             assertTrue(report.has("execution"));val permissions=report.getJSONObject("permissions")
             assertFalse(permissions.has("receiveSms"));assertFalse(permissions.has("notificationListenerConnected"))
-            assertFalse(permissions.getJSONArray("requestedPermissions").toString().contains("android.permission.RECEIVE_SMS"))
+            assertTrue(permissions.getJSONArray("requestedPermissions").toString().contains("android.permission.RECEIVE_SMS"))
+            assertFalse(permissions.getJSONArray("requestedPermissions").toString().contains("android.permission.READ_SMS"))
             assertEquals("battery_system_detected_oem_user_confirmed",permissions.getJSONObject("backgroundConfirmations").getString("verification"))
             assertFalse(report.toString().contains("synthetic-never-export-key"))
         } finally { app.recognitionSession.invalidate() }

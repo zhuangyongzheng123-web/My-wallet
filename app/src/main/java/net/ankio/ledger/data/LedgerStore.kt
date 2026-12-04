@@ -404,8 +404,8 @@ class LedgerStore(context: Context, private val name: String = "ledger.db", priv
             val refundedPaymentCandidate=refundedPaymentCandidates.firstOrNull()
             val near = db.query("records", null,
                 "NOT EXISTS(SELECT 1 FROM record_deletions d WHERE d.record_id=records.id) AND amount=? AND COALESCE(direction,'')=? AND (transaction_id = ? OR occurred_at BETWEEN ? AND ? OR received_at BETWEEN ? AND ?)",
-                arrayOf(bill.amountCents?.toString() ?: "",bill.direction?.name ?: "",bill.transactionId ?: "", (bill.occurredAt - 120_000).toString(),
-                    (bill.occurredAt + 120_000).toString(), (capture.receivedAt - 30_000).toString(),
+                arrayOf(bill.amountCents?.toString() ?: "",bill.direction?.name ?: "",bill.transactionId ?: "", (bill.occurredAt - 180_000).toString(),
+                    (bill.occurredAt + 180_000).toString(), (capture.receivedAt - 30_000).toString(),
                     (capture.receivedAt + 30_000).toString()), null, null, "id DESC")
                 .use { cursor -> buildList { while (cursor.moveToNext()) {
                     val old=read(cursor)
@@ -463,12 +463,15 @@ class LedgerStore(context: Context, private val name: String = "ledger.db", priv
                 return IngestResult.Saved(requireNotNull(get(target.id)),supplemented=supplemented)
                 }
             }
+            val bank=BankMessages.bank(capture)
+            val missingBankAccount=bank!=null && AccountPostings.bankAccount(db,bank,capture.text)==null
             val reason = if(refundedPaymentCandidate!=null) "疑似为已退款账单的原付款页面，请核对后保存"
                 else if (possible != null) "疑似与已有账单重复，请核对后保存" else bill.reason
-            val record = LedgerRecord(capture = capture, bill = bill.copy(reason = reason),
-                state = if (!requireReview && bill.reliable && bill.amountCents != null && bill.direction != null && possible == null)
+            val finalReason=if(missingBankAccount && possible==null) "$reason；请在账户名称或说明填写银行及四位尾号，或手动选择账户" else reason
+            val record = LedgerRecord(capture = capture, bill = bill.copy(reason = finalReason),
+                state = if (!requireReview && !missingBankAccount && bill.reliable && bill.amountCents != null && bill.direction != null && possible == null)
                     RecordState.POSTED else RecordState.REVIEW,
-                reason = reason,
+                reason = finalReason,
                 duplicateId = possible?.id)
             val id = db.insertOrThrow("records", null, values(record))
             AccountPostings.synchronize(db,id,assignDefault=true)

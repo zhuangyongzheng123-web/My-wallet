@@ -12,6 +12,8 @@
 
 ## 当前默认 V6 构建
 
+银行通知和短信识别改编 SmartLedger（Copyright © 2026 SmartLedger）与 Seamless Bookkeeping（Copyright © 2026 Dyki）的 MIT 规则及接收流程。固定版本、参考文件和完整许可见 [third_party/bank-recognition/README.md](third_party/bank-recognition/README.md)。应用没有引入这两个项目的数据库、界面或网络服务。
+
 | 内容 | 用途 | 许可 / 声明 |
 | --- | --- | --- |
 | PaddleOCR Android SDK、V6 Tiny 模型 | 本地检测与识别 | Apache-2.0；固定源码与模型哈希见 `third_party/ocr-runtime/config/upstream-lock.json` |

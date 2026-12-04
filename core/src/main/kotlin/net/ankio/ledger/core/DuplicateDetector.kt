@@ -15,6 +15,33 @@ object DuplicateDetector {
         }
         if (exact != null) return Duplicate.Exact(exact.id)
         if (bill.amountCents == null || bill.direction == null) return Duplicate.None
+        // Bank and wallet evidence can describe one purchase. Proximity is a review candidate,
+        // never proof: two real purchases can share amount, merchant and minute.
+        val bank=BankMessages.bank(capture)
+        val bankCandidate=existing.firstOrNull { old->
+            val previous=Capture(old.source,old.origin,old.text)
+            val oldBank=BankMessages.bank(previous)
+            if(bank==null && oldBank==null || capture.source==Source.MANUAL || old.source==Source.MANUAL ||
+                old.amountCents!=bill.amountCents || old.direction!=bill.direction ||
+                abs(old.occurredAt-bill.occurredAt)>180_000L)return@firstOrNull false
+            if(bank!=null && BankMessages.parse(capture)==null || oldBank!=null && BankMessages.parse(previous)==null)return@firstOrNull false
+            if(capture.source==Source.IMAGE && !bill.timeExplicit || old.source==Source.IMAGE && old.timeExplicit!=true)return@firstOrNull false
+            if(bank!=null && oldBank!=null) {
+                if(bank.id!=oldBank.id)return@firstOrNull false
+                val tail=BankMessages.tails(capture.text).singleOrNull()
+                val oldTail=BankMessages.tails(old.text).singleOrNull()
+                if(tail!=null && oldTail!=null && tail!=oldTail)return@firstOrNull false
+                if(!bill.transactionId.isNullOrBlank() && !old.transactionId.isNullOrBlank() && bill.transactionId!=old.transactionId)return@firstOrNull false
+                true
+            } else {
+                val bankText=if(bank!=null)capture.text else old.text
+                val walletCapture=if(bank!=null)previous else capture
+                val walletProvider=provider(walletCapture.origin)
+                walletProvider in setOf("wechat","alipay") && BankMessages.wallet(bankText)?.let { it==walletProvider }!=false
+            }
+        }
+        if(bankCandidate!=null)return Duplicate.Possible(bankCandidate.id)
+        if(bank!=null)return Duplicate.None
         // Import time is not transaction time. It cannot establish proximity to today's purchases.
         if (capture.source in imageSources && !bill.timeExplicit) return Duplicate.None
         val merchant = normalizedMerchant(bill.merchant)
@@ -42,7 +69,7 @@ object DuplicateDetector {
     }
 
     private val imageSources = setOf(Source.IMAGE, Source.OCR)
-    fun identityScope(capture:Capture):String? = provider(capture.origin) ?: imageProvider(capture) ?:
+    fun identityScope(capture:Capture):String? = BankMessages.bank(capture)?.let { "bank:${it.id}" } ?: provider(capture.origin) ?: imageProvider(capture) ?:
         capture.origin.substringAfter(':').takeIf { capture.source in imageSources && CapturePrivacy.manualPackageAllowed(it) }?.let { "app:$it" }
     private fun genericMerchant(value: String) = normalizedMerchant(value).let {
         it.isBlank() || it in setOf("未知商户", "其他", "微信支付", "微信支出", "微信收入", "支付宝", "支付宝支出", "支付宝收入")

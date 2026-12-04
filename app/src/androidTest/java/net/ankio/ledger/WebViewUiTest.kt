@@ -117,7 +117,7 @@ class WebViewUiTest {
             web.run("document.querySelector('.privacy-banner').click()")
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-            web.run("document.querySelector('#backup').click()")
+            web.run("beginManual();document.querySelector('#backup').click()")
             web.await("document.querySelector('#export-backup') && document.querySelector('#restore-backup')")
             web.await("Array.from(document.querySelectorAll('script[src],link[href]')).every(e=>new URL(e.src||e.href).origin===location.origin) && typeof LedgerNative.save==='function' && document.fonts.check('900 16px \"Font Awesome 6 Free\"')")
         }

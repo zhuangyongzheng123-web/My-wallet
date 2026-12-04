@@ -35,7 +35,7 @@ function loadedTotals(){return ledgerView?.summary?.totals||sums(monthRecords())
 function loadedCategories(type){return ledgerView?.summary?.categories?.filter(r=>r.direction===(type==='income'?'INCOME':'EXPENSE'))||categoryTotals(monthRecords().filter(r=>r.direction===(type==='income'?'INCOME':'EXPENSE')))}
 function remember(){try{native?.remember(JSON.stringify(getState()))}catch(_){}}
 function getState(){return {page,recordPanel:recordPanelOpen,manualPanel:manualOpen,accountDetail:AccountExperience.state(),manualSelection:RecordExperience.state(),month,filter,billReport:BillReportUI.state(),editorBaseline,draft:draft?{...draft,...readDraft()}:null,previewUrl,manual:{amount:$('manual-amount').value,merchant:$('manual-merchant').value,note:$('manual-note').value,type:manualType,category:manualCategory},statsType,statsReimbursement,rankingType,assetsHidden}}
-function go(id){closeSheet(false);$('stats-reimbursement').open=false;if(manualOpen||manualClosing)closeManual(false);if(recordPanelOpen||recordPanelClosing)closeRecordPanel(false);if(id!=='ledger'&&searching)setSearchOpen(false,false);page=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('mobile-active',s.id===id));if(id==='ledger')MonthlyBudget.open();if(id==='import'&&!draft)newDraft();if(id==='manual'){drawCategories();RecordExperience.manualFields()}if(id==='stats')drawStats();if(id==='assets')drawAssets();if(id==='account-detail')AccountExperience.renderDetail();remember()}
+function go(id){closeSheet(false);$('stats-reimbursement').open=false;if(manualOpen||manualClosing)closeManual(false);if(recordPanelOpen||recordPanelClosing)closeRecordPanel(false);if(id!=='ledger'&&searching)setSearchOpen(false,false);page=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('mobile-active',s.id===id));if(id==='ledger')MonthlyBudget.open();if(id==='import'&&!draft)newDraft();if(id==='manual'){setManualKeyboard(false);drawCategories();RecordExperience.manualFields()}if(id==='stats')drawStats();if(id==='assets')drawAssets();if(id==='account-detail')AccountExperience.renderDetail();remember()}
 function categoryStyle(r){return [iconForCategory(r.category),r.direction==='INCOME'?'pink':/交通|停车|高速/.test(r.category)?'blue':/购物|服饰|日用/.test(r.category)?'orange':'green']}
 function ledgerIcon(r,pending=false){
  const wechat=r.paymentProvider==='wechat'&&['','其他','其他收入'].includes(String(r.category||'').trim());
@@ -200,7 +200,7 @@ function refresh(){
   ledgerView=result.ledgerView||null;
   if(retainTail&&ledgerView){ledgerView.hasMore=previousView.hasMore;ledgerView.nextCursor=previousView.nextCursor}
   recognitionTasks=result.recognitionTasks||[];channels=result.channels;accounts=result.accounts||[];bankOptions=result.bankOptions||[];customCategories=result.customCategories||{expense:[],income:[]};automationRunning=!!result.automationRunning;automatic=result.automatic||{enabled:false,applications:[]};screenshotStorage=result.screenshotStorage||{};captureHealth=result.captureHealth||{enabled:false,ready:false};
-  hideFromRecents=!!result.hideFromRecents;
+  hideFromRecents=!!result.hideFromRecents;renderBankCapture(result.bankCapture);
   MonthlyBudget.update(result.monthlyBudgetCents);
   showUndo(result.pendingDeletion);render();syncTaskEditor();syncRecordHistory();return true;
  }catch(_){notify('账本读取失败，请重试');return false}
@@ -316,6 +316,24 @@ function cancelEditor(force=false){
  if(recordPanelOpen)closeRecordPanel(true,done);else done();
 }
 function setChannel(key,enabled){if(native){native.setChannel(key,enabled);setTimeout(refresh,100)}else notify('系统权限需要在 Android 应用中开启')}
+let bankCaptureState=null;
+function renderBankCapture(state){
+ bankCaptureState=state;
+ const banks=state?.banks||[],selected=banks.filter(b=>b.selected).length;
+ for(const toggle of document.querySelectorAll('[data-bank-channel]')){
+  const key=toggle.dataset.bankChannel,item=state?.[key]||{};
+  toggle.setAttribute('aria-checked',String(!!item.enabled));
+  toggle.classList.toggle('off',!item.enabled);
+  $(`bank-${key}-status`).textContent=!item.enabled?(item.permitted?'已关闭 · 系统仍授权':'已关闭'):!item.permitted?'等待系统授权 · 点击“选择银行与授权”':!selected?'请选择要识别的银行':key==='notification'?(state.connected?'已连接 · 等待银行交易通知':'等待系统连接 · 可检查授权'):'已开启 · 等待新交易短信';
+ }
+ if($('bank-capture-status'))$('bank-capture-status').textContent=state?.lastStatus||'未匹配账户或疑似重复的交易，请到首页待确认核对。';
+}
+$('bank-capture-open').onclick=()=>{
+ showSheet('银行交易识别',$('bank-capture-template').innerHTML);
+ renderBankCapture(bankCaptureState);
+ document.querySelectorAll('[data-bank-channel]').forEach(button=>button.onclick=()=>{if(native?.setBankCapture)native.setBankCapture(button.dataset.bankChannel,button.getAttribute('aria-checked')!=='true');else notify('请在 Android 应用中授权银行交易识别')});
+ $('bank-capture-configure').onclick=()=>{if(native?.configureBankCapture)native.configureBankCapture();else notify('请在 Android 应用中选择银行并授权')};
+};
 function revokeChannel(key){if(native){native.revokeChannel(key);setTimeout(refresh,100)}else notify('请在 Android 应用中管理系统授权')}
 function privacy(){if(native?.privacyFrom)native.privacyFrom(nativeOrigin(document.querySelector('.privacy-banner')));else if(native)native.privacy();else showSheet('截图与账本保存在本机','<p class="sheet-copy">账单、账户、分类和备注，以及新增、修改、删除操作，均在本机完成和保存。</p><p class="sheet-copy">开启自动识别后，仅在所选应用能明确读取付款成功状态和金额，或微信确认转账收款成功及转账/收款时间、通过隐私检查后截图记账；密码、验证和无法确认的页面跳过。摇一摇也须通过隐私检查。识别在本机完成，截图和账本不上传。</p><p class="sheet-copy">你可随时移除允许识别的应用、暂停识别，或撤销系统授权。</p>')}
 function showSheet(title,html){
@@ -340,7 +358,7 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){const r=$('she
 function about(){if(native?.aboutFrom)native.aboutFrom(nativeOrigin(document.querySelector('.about-app')));else if(native)native.about();else showSheet('关于 My wallet','<p class="sheet-copy">My wallet 是一款在本机保存数据的日常收支账本。</p><p class="sheet-copy"><b>日常记账</b><br>手动记录收入与支出，填写商户、分类、账户、时间和备注，支持搜索、标签与待报销标记。</p><p class="sheet-copy"><b>支付与截图识别</b><br>授权并开启后，识别受支持的微信、支付宝付款成功页并记录支出；也可打开交易详情摇一摇补录，或主动导入账单截图。识别结果可查看、编辑和删除。</p><p class="sheet-copy"><b>预算与统计</b><br>查看每月收支、结余、分类占比和每日趋势，设置月度支出限额，按月份、收支和报销状态核对账单。</p><p class="sheet-copy"><b>账户管理</b><br>管理现金、银行卡、微信和支付宝账户，查看净资产与负债，设置默认账户，记录账户间转账。</p><p class="sheet-copy"><b>汇总与备份</b><br>生成账单汇总，导出 PNG、Excel、PDF；支持账单 CSV 导入导出，以及完整 ZIP 备份与恢复。</p><p class="sheet-copy"><b>本地数据</b><br>识别在本机完成，账本和截图保存在本机。无需注册账号，不自动云同步；卸载或清除数据前请先备份。</p>')}
 function submitDraft(confirmDuplicate=false){if(draft?.refund&&draft.state!=='POSTED'){chooseRefundTarget();return}if(working){notify('正在识别，请稍候');return}const values=readDraft();$('amount').parentElement.classList.remove('error-field');if(!/^\d+(\.\d{1,2})?$/.test(values.amount)||(Number(values.amount)<0||(Number(values.amount)===0&&!(draft?.refund&&draft.state==='POSTED'&&draft.amountCents===0)))){$('amount').parentElement.classList.add('error-field');$('amount').focus();notify('请输入大于零、最多两位小数的金额');return}if(!Number.isFinite(values.occurredAt)){$('occurred-at').focus();notify('请选择有效交易时间');return}if(!native){notify('请在 Android 应用中保存账单');return}const result=JSON.parse(native.save(JSON.stringify({...values,id:draft?.id||0,recognitionTaskId:draft?.recognitionTaskId||0,confirmDuplicate})));if(result.duplicateRequired){showSheet('疑似重复，仍然保存？','<p class="sheet-copy">这笔账单可能已从其他渠道记录，请核对后再确认。</p><div class="sheet-actions"><button onclick="closeSheet()">返回核对</button><button class="primary" id="confirm-duplicate">仍然保存</button></div>');$('confirm-duplicate').onclick=()=>submitDraft(true);return}if(!result.ok){notify(result.error||'保存失败，请重试');return}const edited=draft?.state==='POSTED';filter=values.direction==='INCOME'?'income':'expense';refresh();cancelEditor(true);notify(edited?'修改已保存':'记账成功')}
 function restoreState(state){if(!state)return;month=/^\d{4}-\d{2}$/.test(state.month)?state.month:month;filter=state.filter==='income'?'income':'expense';draft=state.draft||null;editorBaseline=typeof state.editorBaseline==='string'?state.editorBaseline:null;if(draft)updateEditor();previewUrl=state.previewUrl||'';if(state.manual){manualType=state.manual.type==='income'?'income':'expense';manualCategory=state.manual.category||'餐饮';$('manual-amount').value=state.manual.amount||'';$('manual-note').value=state.manual.note||'';$('manual-merchant').value=state.manual.merchant||'';drawCategories();$('manual-note-count').textContent=$('manual-note').value.length+'/500'}statsType=['expense','income','all'].includes(state.statsType)?state.statsType:'expense';statsReimbursement=['','required','notRequired'].includes(state.statsReimbursement)?state.statsReimbursement:'';rankingType=state.rankingType==='income'?'income':'expense';assetsHidden=!!state.assetsHidden;go(['ledger','import','settings','manual','stats','assets','account-detail'].includes(state.page)?state.page:'ledger');refresh();if(draft){updateEditor();if(state.recordPanel)showRecordPanel(null)}if(state.manualPanel)beginManual(false);RecordExperience.restore(state.manualSelection);AccountExperience.restore(state.accountDetail);BillReportUI.restore(state.billReport);remember()}
-window.LedgerUI={getState,back(){if(BillReportUI.back())return true;if($('stats-reimbursement').open){$('stats-reimbursement').open=false;$('stats-reimbursement').querySelector('summary').focus();return true}if(window.LedgerSetup?.isOpen()){window.LedgerSetup.close();return true}if($('sheet').open){closeSheet();return true}if(manualOpen||manualClosing){if(!manualClosing)closeManual();return true}if(recordPanelOpen||recordPanelClosing){if(!recordPanelClosing)cancelEditor();return true}if(searching){setSearchOpen(false);return true}if(page==='account-detail'){go('assets');return true}if(page!=='ledger'){go('ledger');return true}return false},event(type,data){switch(type){case'billReport':BillReportUI.result(data);break;case'reportExport':BillReportUI.exportResult(data);break;case'fileOperation':if(data){showSheet('文件处理中',`<div class="export-progress" role="status"><span class="recognition-spinner" aria-hidden="true"></span><p>${escapeText(data)}…</p></div>`);$('sheet').dataset.fileOperation='true'}else if($('sheet').dataset.fileOperation){closeSheet();delete $('sheet').dataset.fileOperation}break;case'permissionSetup':window.LedgerSetup?.render(data);break;case'fontScale':document.body.classList.toggle('large-text',data>=1.4);document.body.style.setProperty('--scaled-fab-font',`${35/Math.max(1,data)}px`);break;case'refresh':if(refresh()){if(page==='stats')drawStats();if(page==='assets')drawAssets();if(page==='account-detail')AccountExperience.renderDetail();if(page==='manual')drawCategories()}break;case'navigate':go(data);break;case'message':notify(data);break;case'restoreState':restoreState(data);break;case'openRecord':openRecord(data,true);break;case'preview':previewUrl=data.url;updateEditor();break;case'importStatus':working=!!data.working;if(working){newDraft();if(data.taskId){draft.recognitionTaskId=data.taskId;draft.taskStatus='CAPTURING'}go('import')}if(data.error)importError=String(data.error);updateEditor();break;case'importError':working=false;importError=typeof data==='string'?data:String(data?.error||'识别失败，请重新选择截图重试');updateEditor();break}}};
+window.LedgerUI={getState,back(){if(BillReportUI.back())return true;if($('stats-reimbursement').open){$('stats-reimbursement').open=false;$('stats-reimbursement').querySelector('summary').focus();return true}if(window.LedgerSetup?.isOpen()){window.LedgerSetup.close();return true}if($('sheet').open){closeSheet();return true}if(!$('manual-keyboard').hidden){setManualKeyboard(false);return true}if(manualOpen||manualClosing){if(!manualClosing)closeManual();return true}if(recordPanelOpen||recordPanelClosing){if(!recordPanelClosing)cancelEditor();return true}if(searching){setSearchOpen(false);return true}if(page==='account-detail'){go('assets');return true}if(page!=='ledger'){go('ledger');return true}return false},event(type,data){switch(type){case'billReport':BillReportUI.result(data);break;case'reportExport':BillReportUI.exportResult(data);break;case'fileOperation':if(data){showSheet('文件处理中',`<div class="export-progress" role="status"><span class="recognition-spinner" aria-hidden="true"></span><p>${escapeText(data)}…</p></div>`);$('sheet').dataset.fileOperation='true'}else if($('sheet').dataset.fileOperation){closeSheet();delete $('sheet').dataset.fileOperation}break;case'permissionSetup':window.LedgerSetup?.render(data);break;case'fontScale':document.body.classList.toggle('large-text',data>=1.4);document.body.style.setProperty('--scaled-fab-font',`${35/Math.max(1,data)}px`);break;case'refresh':if(refresh()){if(page==='stats')drawStats();if(page==='assets')drawAssets();if(page==='account-detail')AccountExperience.renderDetail();if(page==='manual')drawCategories()}break;case'navigate':go(data);break;case'message':notify(data);break;case'restoreState':restoreState(data);break;case'openRecord':openRecord(data,true);break;case'preview':previewUrl=data.url;updateEditor();break;case'importStatus':working=!!data.working;if(working){newDraft();if(data.taskId){draft.recognitionTaskId=data.taskId;draft.taskStatus='CAPTURING'}go('import')}if(data.error)importError=String(data.error);updateEditor();break;case'importError':working=false;importError=typeof data==='string'?data:String(data?.error||'识别失败，请重新选择截图重试');updateEditor();break}}};
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;viewLimit=200;refresh();remember()});
 document.querySelectorAll('[data-channel]').forEach(s=>s.onclick=()=>setChannel(s.dataset.channel,s.getAttribute('aria-checked')!=='true'));
 $('month').onclick=()=>{showSheet('选择账本月份',`<input id="month-picker" class="month-input" type="month" value="${month}" min="2000-01" max="2100-12"/><div class="sheet-actions"><button id="month-prev">上个月</button><button id="month-next">下个月</button><button class="primary" id="month-apply">确定</button></div>`);$('sheet').classList.add('native-picker-sheet');const move=delta=>{const [y,m]=$('month-picker').value.split('-').map(Number),d=new Date(y,m-1+delta,1);const value=localTime(d.getTime()).slice(0,7);if(value>='2000-01'&&value<='2100-12')$('month-picker').value=value};$('month-prev').onclick=()=>move(-1);$('month-next').onclick=()=>move(1);$('month-apply').onclick=()=>{const value=$('month-picker').value;if(value&&$('month-picker').checkValidity()){month=value;viewLimit=200;refresh();drawStats();closeSheet();remember()}}};
@@ -370,8 +388,7 @@ function deleteEntry(id,task=false){
 }
 $('delete-record').onclick=()=>requestDelete(draft?.recognitionTaskId||draft?.id,!!draft?.recognitionTaskId);
 function showDataTools(){
- showSheet('账单与备份',`<button class="sheet-row" id="import-bills"><span><b>导入账单</b><small>微信 XLSX / 支付宝 CSV / 通用 CSV / 钱迹</small></span><span aria-hidden="true">›</span></button><button class="sheet-row" id="export-bills"><span><b>导出全部账单</b><small>CSV 表格 · 查看或迁移到其他记账应用</small></span><span aria-hidden="true">›</span></button><button class="sheet-row" id="export-backup"><span><b>完整备份</b><small>ZIP · 账单、截图、商户图标及账户</small></span><span aria-hidden="true">›</span></button><button class="sheet-row" id="restore-backup"><span><b>恢复备份</b><small>支持 ZIP 与旧版 JSON，保留已有编辑</small></span><span aria-hidden="true">›</span></button>`);
- $('import-bills').onclick=()=>{closeSheet();native?.importBills?.()};
+ showSheet('导出与备份',`<button class="sheet-row" id="export-bills"><span><b>导出全部账单</b><small>CSV 表格 · 查看或迁移到其他记账应用</small></span><span aria-hidden="true">›</span></button><button class="sheet-row" id="export-backup"><span><b>完整备份</b><small>ZIP · 账单、截图、商户图标及账户</small></span><span aria-hidden="true">›</span></button><button class="sheet-row" id="restore-backup"><span><b>恢复备份</b><small>支持 ZIP 与旧版 JSON，保留已有编辑</small></span><span aria-hidden="true">›</span></button>`);
  $('export-bills').onclick=showBillExport;
  $('export-backup').onclick=()=>{closeSheet();native?.backup('export')};
  $('restore-backup').onclick=()=>{closeSheet();native?.backup('restore')};
@@ -386,6 +403,7 @@ function showBillExport(){
  $('export-start').onclick=()=>{if(!native?.exportBills){notify('请在 Android 应用中导出');return}const format=document.querySelector('input[name="export-format"]:checked').value;closeSheet();native.exportBills(format)};
 }
 $('backup').onclick=showDataTools;
+$('import-ledger').onclick=()=>{if(native?.importBills)native.importBills();else notify('请在 Android 应用中导入微信 XLSX、支付宝 CSV 或其他账单文件')};
 $('hide-from-recents').onclick=()=>{
  if(!native?.setHideFromRecents){notify('请在 Android 应用中设置最近任务显示');return}
  $('hide-from-recents').disabled=true;
@@ -404,6 +422,7 @@ const chartColors=['#236848','#6e8c56','#b1c68d','#527e86','#a38959','#c1cbbd'];
 function categoryOptions(){return [...(manualType==='income'?incomeCategories:expenseCategories),...(customCategories[manualType]||[]).map(name=>[name,'tag'])]}
 function beginManual(reset=false){
  if(manualOpen)return;if(manualClosing)closeManual(false);closeSheet(false);if(recordPanelOpen)closeRecordPanel(false);
+ setManualKeyboard(false);
  if(reset)resetManualDraft();drawCategories();
  manualReturnControl=lastControl;manualAnchor=clickOrigin()||capsuleBounds();manualHome=document.createComment('manual-home');$('manual').before(manualHome);$('manual-panel').querySelector('.manual-panel-content').append($('manual'));
  RecordExperience.manualFields(reset);manualOpen=true;$('manual-panel').hidden=false;$('manual-shade').hidden=false;PanelFocus.activate($('manual-panel'),manualReturnControl);
@@ -411,11 +430,30 @@ function beginManual(reset=false){
 }
 function closeManual(animate=true){
  if(!manualOpen&&!manualClosing)return;manualOpen=false;manualClosing=true;
+ setManualKeyboard(false);
  const finish=()=>{FluidMotion.stop($('manual-panel'));$('manual-panel').hidden=true;$('manual-shade').hidden=true;if(manualHome){manualHome.replaceWith($('manual'));manualHome=null}manualClosing=false;PanelFocus.release($('manual-panel'));remember()};
  if(animate)FluidMotion.run($('manual-panel'),manualAnchor,true,finish,$('manual-shade'));else finish();
 }
 $('manual-shade').onclick=()=>closeManual();
 $('manual').querySelector('.back').onclick=()=>manualOpen?closeManual():go('ledger');
+function setManualKeyboard(open){
+ $('manual-keyboard').hidden=!open;
+ $('manual-amount').setAttribute('aria-expanded',String(open));
+ if(!open&&document.activeElement===$('manual-amount'))$('manual-amount').blur();
+}
+function dismissManualKeyboard(){
+ setManualKeyboard(false);
+ if(document.activeElement?.matches('#manual input,#manual textarea'))document.activeElement.blur();
+}
+$('manual-amount').addEventListener('focus',()=>setManualKeyboard(true));
+$('manual-amount').addEventListener('click',()=>setManualKeyboard(true));
+$('manual').addEventListener('click',event=>{if(!event.target.closest('#manual-keyboard,#manual-amount')){setManualKeyboard(false);if(!event.target.closest('button,input,textarea,label,a,select'))dismissManualKeyboard()}});
+$('manual').addEventListener('focusin',event=>{if(event.target.matches('input,textarea')&&event.target!==$('manual-amount'))setManualKeyboard(false)});
+for(const type of ['touchmove','wheel'])$('manual').addEventListener(type,event=>{if(!event.target.closest('#manual-keyboard,input,textarea'))dismissManualKeyboard()},{passive:true});
+let manualPointerStart=null;
+$('manual').addEventListener('pointerdown',event=>{manualPointerStart=event.target.closest('#manual-keyboard,input,textarea')?null:{x:event.clientX,y:event.clientY}});
+$('manual').addEventListener('pointermove',event=>{if(manualPointerStart&&Math.hypot(event.clientX-manualPointerStart.x,event.clientY-manualPointerStart.y)>8){manualPointerStart=null;dismissManualKeyboard()}});
+for(const type of ['pointerup','pointercancel'])$('manual').addEventListener(type,()=>{manualPointerStart=null});
 function validateManualAmount(show=false){const input=$('manual-amount'),valid=/^\d+(\.\d{1,2})?$/.test(input.value)&&Number(input.value)>0;const error=$('manual-amount-error');if(show||!error.hidden){error.textContent=valid?'':'请输入大于零的金额，最多保留两位小数';error.hidden=valid;input.setAttribute('aria-invalid',String(!valid))}return valid}
 function resetManualDraft(){manualType='expense';manualCategory='餐饮';$('manual-form').reset();$('manual-note-count').textContent='0/500';$('manual-amount-error').hidden=true;$('manual-amount').setAttribute('aria-invalid','false');RecordExperience.manualFields(true);drawCategories()}
 function clearManualDraft(){resetManualDraft();remember();notify('草稿已清空')}

@@ -84,13 +84,25 @@
 .no-flex-gap #detailDialog.system-flow .recognition-summary i{margin-right:13px}
 .no-flex-gap #detailDialog.system-flow .flow-sample>i{margin-right:16px}
 
+/* Bank controls use the same wrapping rows as the existing settings. */
+.bank-capture-setting{color:var(--ink)}
+.bank-capture-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bank-capture-heading button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:8px 0;font-size:14px;color:var(--accent);text-align:left;border-bottom:1px solid var(--line)}
+.bank-capture-setting p{margin:4px 0 10px;font-size:13px;line-height:1.65;color:#506b5d;overflow-wrap:anywhere}
+.bank-capture-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;padding:10px 0;border-top:1px solid #dce8df}
+.bank-capture-row .setting-copy{flex:1;min-width:0}
+.bank-capture-row h3{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.bank-capture-row p{margin:4px 0 0}
+.bank-capture-row .switch{flex:0 0 auto}
+#bank-capture-status{margin:8px 0 0}
+
 /* Content sets card height: text zoom and wrapped runtime messages must never be clipped. */
 #settings>.shake{height:auto;flex:0 0 auto}
 #settings .shake h2,#settings .shake>p{flex:none}
 #settings .shake-runtime{flex:none;min-height:48px;margin:4px 0 0;padding:8px 4px;line-height:1.5}
 #settings .shake-runtime .permission{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 #settings .shake-runtime .chevron{flex:none;margin-left:8px}
-/* The preferences card contains two compact rows, rather than three stretched rows. */
+/* Utility entries share compact rows; their detailed controls open on demand. */
 #settings .account-preferences{flex:0 0 auto}
 #settings .account-preferences>button{flex:none;min-height:48px;padding:8px 0}
 @media(max-height:700px){
@@ -116,7 +128,7 @@
 
 @media(max-width:360px){#settings .shake>p,.large-text #settings .shake>p{max-width:calc(100% - 80px)}}
 
-#settings>.recents-preference{padding:18px;margin-top:14px;flex:0 0 auto}.recents-preference-row{display:flex;align-items:center;gap:16px}.recents-preference .setting-copy{flex:1;min-width:0}.recents-preference h2{font-size:15px;line-height:1.5;margin:0 0 6px}.recents-preference p{font-size:12px;line-height:1.7;margin:0;color:var(--muted)}.recents-preference .switch{flex-shrink:0}
-#settings>.app-update-setting{padding:18px;margin-top:14px;flex:0 0 auto}.app-update-heading,.app-update-auto{display:flex;align-items:center;justify-content:space-between;gap:16px}.app-update-heading>div{min-width:0}.app-update-setting h2{font-size:15px;line-height:1.5;margin:0 0 6px}.app-update-setting p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.app-update-heading>button{flex-shrink:0;min-height:48px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:600}.app-update-setting #app-update-status{margin:12px 0;color:var(--ink)}.app-update-auto{padding-top:12px;border-top:1px solid var(--line)}.app-update-auto>span{font-size:14px;line-height:1.5}.app-update-auto .switch{flex-shrink:0}.app-update-setting #app-update-auto-description{margin-top:8px}.app-update-detail p{line-height:1.7}.app-update-version{font-size:18px;font-weight:700;color:var(--ink);margin:8px 0}.app-update-detail-status{font-size:14px;color:var(--ink)}.app-update-detail h3{font-size:14px;margin:20px 0 8px}.app-update-notes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:var(--ink);margin:0 0 20px}.app-update-detail progress{display:block;width:100%;height:8px;accent-color:var(--accent);margin:16px 0}.app-update-detail button:disabled{opacity:.65}.app-update-detail .sheet-actions{margin-top:20px}.app-update-setting button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#settings .account-preferences .recents-preference-row{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 0}.recents-preference-row .setting-copy{flex:1;min-width:0}.recents-preference-row h2{font-size:15px;font-weight:500;line-height:1.5;margin:0 0 4px}.recents-preference-row p{font-size:12px;line-height:1.7;margin:0;color:var(--muted)}.recents-preference-row .switch{flex-shrink:0}
+.app-update-auto{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}.app-update-auto>span{font-size:14px;line-height:1.5}.app-update-auto .switch{flex-shrink:0}.app-update-detail #app-update-auto-description{margin-top:8px}.app-update-detail p{line-height:1.7}.app-update-version{font-size:18px;font-weight:700;color:var(--ink);margin:8px 0}.app-update-detail-status{font-size:14px;color:var(--ink)}.app-update-detail h3{font-size:14px;margin:20px 0 8px}.app-update-notes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:var(--ink);margin:0 0 20px}.app-update-detail progress{display:block;width:100%;height:8px;accent-color:var(--accent);margin:16px 0}.app-update-detail button:disabled{opacity:.65}.app-update-detail .sheet-actions{margin-top:20px}.app-update-detail button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .app-update-detail .sheet-actions .primary{background:var(--accent);color:#fff;box-shadow:none}
