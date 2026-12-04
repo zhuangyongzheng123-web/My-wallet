@@ -10,16 +10,18 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
 
-/** Explicit, previewed financial import. CSV never grants capture permissions or loads image URLs. */
+/** Explicit, previewed financial import. Files never grant capture permissions or load image URLs. */
 object LedgerCsvImport {
     const val MAX_BYTES = 8 * 1024 * 1024
     private const val MAX_ROWS = 50_000
     private val general = listOf("时间","分类","类型","金额","币种","商户","备注","账单UID","交易订单号","识别来源","来源应用","录入时间","时间来源","原付款金额","已退款金额","退款渠道","退款模式","退款单号","账单状态")
     private val qianji = listOf("时间","分类","二级分类","类型","金额","账户1","账户2","备注","账单标记","手续费","优惠券","标签","账单图片")
     data class RowError(val row:Int, val message:String)
-    data class Document(val format:String, val records:List<LedgerRecord>, val errors:List<RowError>, val totalRows:Int)
-    data class Preview(val format:String, val total:Int, val ready:Int, val duplicates:Int, val errors:List<RowError>, val samples:List<LedgerRecord>)
-    data class Result(val imported:Int, val duplicates:Int, val invalid:Int)
+    data class Document(val format:String, val records:List<LedgerRecord>, val errors:List<RowError>, val totalRows:Int,
+        val provider:String?=null, val skipped:List<RowError> = emptyList(), val sourceRows:Map<String,Int> = emptyMap())
+    data class Preview(val format:String, val total:Int, val ready:Int, val duplicates:Int, val errors:List<RowError>, val samples:List<LedgerRecord>,
+        val review:Int=0, val skipped:List<RowError> = emptyList(), val conflicts:List<RowError> = emptyList(), val pending:List<RowError> = emptyList())
+    data class Result(val imported:Int, val duplicates:Int, val invalid:Int, val review:Int=0, val skipped:Int=0, val conflicts:Int=0)
 
     fun read(input:InputStream):Document {
         val bytes=ByteArrayOutputStream()
@@ -27,9 +29,11 @@ object LedgerCsvImport {
         while(true) {
             val count=input.read(buffer)
             if(count<0)break
-            require(bytes.size()+count<=MAX_BYTES) { "CSV 超过 8 MB，请分批导入" }
+            require(bytes.size()+count<=MAX_BYTES) { "账单文件超过 8 MB，请分批导入" }
             bytes.write(buffer,0,count)
         }
+        val data=bytes.toByteArray()
+        PaymentStatements.read(data)?.let { return official(it) }
         val text=try {
             Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes.toByteArray())).toString().removePrefix("\uFEFF")
@@ -41,7 +45,7 @@ object LedgerCsvImport {
             (header.size==general.size+1 && header.toSet()==(general+"标签").toSet()) ||
             (header.size==general.size+2 && header.toSet()==(general+listOf("标签","需要报销")).toSet())
         val qi=header.size==qianji.size && header.toSet()==qianji.toSet()
-        require(own || qi) { "请选择 My wallet 通用 CSV 或钱迹 V10 模板" }
+        require(own || qi) { "请选择微信 XLSX、支付宝 CSV、My wallet 通用 CSV 或钱迹模板" }
         val records=mutableListOf<LedgerRecord>()
         val errors=mutableListOf<RowError>()
         val occurrences=mutableMapOf<String,Int>()
@@ -66,9 +70,25 @@ object LedgerCsvImport {
         return Document(if(own)"My wallet 通用 CSV" else "钱迹 V10 模板",records,errors,rows.size-1)
     }
 
+    private fun official(document:PaymentStatements.Document):Document {
+        val provider=document.provider
+        val records=document.entries.map { entry ->
+            LedgerRecord(uid=UUID.nameUUIDFromBytes(("statement:$provider\u0000${entry.order}").toByteArray(Charsets.UTF_8)).toString(),
+                capture=Capture(Source.MANUAL,if(provider=="wechat")"com.tencent.mm" else "com.eg.android.AlipayGphone","",entry.bill.occurredAt),
+                bill=entry.bill,state=if(entry.review)RecordState.REVIEW else RecordState.POSTED,note=entry.note,
+                identities=listOf(TransactionIdentity(provider,entry.order)))
+        }
+        return Document(if(provider=="wechat")"微信支付账单" else "支付宝交易明细",records,
+            document.errors.map { RowError(it.row,it.message) },document.total,provider,
+            document.skipped.map { RowError(it.row,it.message) },records.zip(document.entries).associate { (record,entry) -> record.uid to entry.row })
+    }
+
     fun preview(store:LedgerStore,document:Document):Preview=synchronized(store) {
-        val selected=select(store,document.records)
-        Preview(document.format,document.totalRows,selected.size,document.records.size-selected.size,document.errors,selected.take(3))
+        val selection=selection(store,document)
+        val selected=selection.records
+        Preview(document.format,document.totalRows,selected.size,selection.duplicates,document.errors,selected.take(3),
+            selected.count { it.state==RecordState.REVIEW },document.skipped,selection.conflicts,
+            selected.filter { it.state==RecordState.REVIEW }.map { RowError(document.sourceRows[it.uid] ?: 0,it.reason) })
     }
 
     /** Recheck under the store monitor: recognition may finish while the preview is open. */
@@ -76,11 +96,40 @@ object LedgerCsvImport {
         val db=store.writableDatabase
         db.beginTransaction()
         try {
-            val selected=select(store,document.records)
-            val count=store.merge(selected)
+            val selection=selection(store,document)
+            val count=store.merge(selection.records)
             db.setTransactionSuccessful()
-            Result(count,document.records.size-count,document.errors.size)
+            Result(count,selection.duplicates,document.errors.size,selection.records.count { it.state==RecordState.REVIEW },document.skipped.size,selection.conflicts.size)
         } finally { db.endTransaction() }
+    }
+
+    private data class Selection(val records:List<LedgerRecord>,val duplicates:Int,val conflicts:List<RowError> = emptyList())
+    private fun selection(store:LedgerStore,document:Document):Selection {
+        if(document.provider==null) {
+            val selected=select(store,document.records)
+            return Selection(selected,document.records.size-selected.size)
+        }
+        val existing=store.all()
+        val byUid=existing.associateBy { it.uid }.toMutableMap()
+        val byIdentity=mutableMapOf<TransactionIdentity,MutableList<LedgerRecord>>()
+        fun index(record:LedgerRecord) {
+            (record.identities+TransactionIdentities.from(record.capture,record.bill)).distinct().forEach {
+                byIdentity.getOrPut(it) { mutableListOf() }.add(record)
+            }
+        }
+        existing.forEach(::index)
+        val selected=mutableListOf<LedgerRecord>();val conflicts=mutableListOf<RowError>();var duplicates=0
+        for(record in document.records) {
+            val matches=(record.identities.flatMap { byIdentity[it].orEmpty() }+listOfNotNull(byUid[record.uid])).distinctBy { it.uid }
+            if(matches.isNotEmpty()) {
+                val same=matches.size==1 && matches.single().let { old -> old.state==record.state &&
+                    old.bill.amountCents==record.bill.amountCents && old.bill.direction==record.bill.direction &&
+                    old.bill.refund?.originalAmountCents==record.bill.refund?.originalAmountCents &&
+                    old.bill.refund?.refundedCents==record.bill.refund?.refundedCents }
+                if(same)duplicates++ else conflicts.add(RowError(document.sourceRows[record.uid] ?: 0,"同一订单的金额、退款或入账状态与已有账单不同，请核对原账单；本行未导入"))
+            } else { selected.add(record);byUid[record.uid]=record;index(record) }
+        }
+        return Selection(selected,duplicates,conflicts)
     }
 
     private fun select(store:LedgerStore,incoming:List<LedgerRecord>):List<LedgerRecord> {
@@ -192,29 +241,7 @@ object LedgerCsvImport {
             rest.startsWith('\t') || rest.startsWith('\r') || rest.startsWith('\n'))rest else value
     }
 
-    private fun parse(text:String):List<List<String>> {
-        val rows=mutableListOf<List<String>>()
-        var row=mutableListOf<String>()
-        val cell=StringBuilder()
-        var quoted=false;var closed=false;var i=0
-        fun addCell() { require(row.size<64) { "CSV 列数过多" };row.add(cell.toString());cell.setLength(0);closed=false }
-        fun addRow() { addCell();if(row.any { it.isNotEmpty() })rows.add(row);row=mutableListOf();require(rows.size<=MAX_ROWS+1) { "最多导入 50000 笔，请分批导入" } }
-        while(i<text.length) {
-            val c=text[i++]
-            if(quoted) {
-                if(c=='"') { if(i<text.length && text[i]=='"') { cell.append('"');i++ } else { quoted=false;closed=true } }
-                else cell.append(c)
-            } else when(c) {
-                '"' -> { require(cell.isEmpty() && !closed) { "CSV 引号格式错误" };quoted=true }
-                ',' -> addCell()
-                '\r' -> { require(i<text.length && text[i++]=='\n') { "CSV 换行格式错误" };addRow() }
-                '\n' -> addRow()
-                else -> { require(!closed && c!='\u0000') { "CSV 字段格式错误" };cell.append(c) }
-            }
-            require(cell.length<=32_768) { "CSV 单元格过长" }
-        }
-        require(!quoted) { "CSV 引号未闭合，文件可能不完整" }
-        if(cell.isNotEmpty() || row.isNotEmpty() || closed)addRow()
-        return rows
-    }
+    private fun parse(text:String):List<List<String>> = StatementTable.csv(text).also {
+        require(it.size<=MAX_ROWS+1) { "最多导入 50000 笔，请分批导入" }
+    }.map { it.cells }
 }

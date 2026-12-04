@@ -25,8 +25,8 @@
 先提交源码并构建、签名 Release APK，再导出该提交的对应源码：
 
 ```powershell
-python scripts/check-public-source.py --output output/releases/v1.0.1/My-wallet-1.0.1-source.zip
-python scripts/publish-app-update.py --apk output/releases/v1.0.1/My-wallet-1.0.1-arm64-v8a.apk --source output/releases/v1.0.1/My-wallet-1.0.1-source.zip --notes output/releases/v1.0.1/notes.md --source-commit <完整提交哈希> --dry-run
+python scripts/check-public-source.py --output output/releases/v1.0.2/My-wallet-1.0.2-source.zip
+python scripts/publish-app-update.py --apk output/releases/v1.0.2/My-wallet-1.0.2-arm64-v8a.apk --source output/releases/v1.0.2/My-wallet-1.0.2-source.zip --notes output/releases/v1.0.2/notes.md --source-commit <完整提交哈希> --dry-run
 ```
 
 确认产物后去掉 `--dry-run`，脚本使用现有 `gh` 登录发布到公开分发仓库。需要预装 Android SDK、JDK，设置 `ANDROID_HOME`、`JAVA_HOME`。首次创建公开仓库时应先写入 README，便于生成版本标签。
