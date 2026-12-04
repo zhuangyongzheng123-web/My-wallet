@@ -13,6 +13,7 @@ import net.ankio.ledger.data.*
 class LedgerApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        net.ankio.ledger.ui.FirstLaunchNotice.initialize(this)
         recognitionSession
         getSystemService(android.app.NotificationManager::class.java).apply {
             // Remove the previous version's runtime/result channels during upgrade.
@@ -63,6 +64,7 @@ class LedgerApp : Application() {
     val captureQueue by lazy { net.ankio.ledger.capture.PaymentRecognitionQueue(this) }
     val executionLog by lazy { ExecutionLog(this) }
     val channels by lazy { ChannelSettings(this) }
+    val bankCapture by lazy { net.ankio.ledger.capture.BankCaptureSettings(this) }
     val shakeRuntime by lazy { net.ankio.ledger.capture.ShakeRuntime(this) }
     val captureHealth by lazy { net.ankio.ledger.capture.CaptureHealth(this) }
     val recognitionSession by lazy { RecognitionSession(this) }

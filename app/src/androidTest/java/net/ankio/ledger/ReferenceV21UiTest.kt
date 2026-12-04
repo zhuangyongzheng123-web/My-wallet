@@ -21,7 +21,7 @@ class ReferenceV21UiTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 val web=WebUiProbe(scenario);web.ready()
-                web.run("beginManual();for(const key of ['1','2','.','3','4','9','.','00'])document.querySelector('.entry-keyboard [aria-label=\"'+key+'\"]').click();document.querySelector('#manual-note').value=${JSONObject.quote(note)};document.querySelector('#manual-note').dispatchEvent(new Event('input',{bubbles:true}))")
+                web.run("beginManual();document.querySelector('#manual-amount').focus();for(const key of ['1','2','.','3','4','9','.','00'])document.querySelector('.entry-keyboard [aria-label=\"'+key+'\"]').click();document.querySelector('#manual-note').value=${JSONObject.quote(note)};document.querySelector('#manual-note').dispatchEvent(new Event('input',{bubbles:true}))")
                 assertEquals("12.34",web.text("document.querySelector('#manual-amount').value"))
                 scenario.recreate();web.ready()
                 web.await("document.querySelector('#manual-amount').value==='12.34' && document.querySelector('#manual-note').value===${JSONObject.quote(note)}")

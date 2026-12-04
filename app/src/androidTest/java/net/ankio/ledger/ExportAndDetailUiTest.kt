@@ -17,7 +17,7 @@ class ExportAndDetailUiTest {
     @Test fun exportSheetUsesAllMonthsAndAllowsTemplateChoice() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val web=WebUiProbe(scenario);web.ready()
-            web.run("go('settings');document.querySelector('#backup').click();document.querySelector('#export-bills').click()")
+            web.run("beginManual();document.querySelector('#backup').click();document.querySelector('#export-bills').click()")
             web.await("document.querySelector('#export-start')!==null")
             assertEquals("true",web.value("document.querySelector('.export-scope').textContent.includes('所有月份')"))
             assertEquals("2",web.value("document.querySelectorAll('input[name=\"export-format\"]').length"))

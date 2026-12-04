@@ -52,7 +52,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await page.evaluate(()=>window.LedgerUI.back());await page.waitForFunction(()=>!document.querySelector('#sheet').open);
    // Reversing an in-flight sheet must preserve the rendered frame and leave no surface.
    await page.evaluate(()=>{settingsHelp();closeSheet();showDataTools()});await page.waitForTimeout(470);
-   assert.equal(await page.locator('#sheet-title').textContent(),'账单与备份');
+   assert.equal(await page.locator('#sheet-title').textContent(),'导出与备份');
    await page.evaluate(()=>closeSheet());await page.waitForFunction(()=>!document.querySelector('#sheet').open);
    assert.equal(await page.locator('.fluid-surface').count(),0,'Closing must release all temporary surfaces');
    await page.evaluate(()=>go('ledger'));await page.locator('#ledger [aria-label="添加记账"]').click();

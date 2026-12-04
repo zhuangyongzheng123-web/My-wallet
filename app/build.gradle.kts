@@ -58,8 +58,8 @@ android {
         applicationId = "net.ankio.ledger"
         minSdk = 30
         targetSdk = 36
-        versionCode = 123
-        versionName = "1.0.2"
+        versionCode = 124
+        versionName = "1.0.3"
         buildConfigField("String", "LOCAL_OCR_ENGINE", "\"paddle-v6-tiny\"")
         buildConfigField("String", "LOCAL_OCR_LABEL", "\"PaddleOCR V6 Tiny\"")
         testInstrumentationRunner = providers.gradleProperty("ledgerTestRunner").getOrElse("androidx.test.runner.AndroidJUnitRunner")
@@ -74,6 +74,7 @@ android {
     // Every variant consumes one generated copy: no duplicate asset overlays and no source rewriting.
     sourceSets.getByName("main").assets.setSrcDirs(emptyList<String>())
     buildTypes {
+        debug { versionNameSuffix = "-debug" }
         release {
             isDebuggable = false
             isJniDebuggable = false
@@ -101,6 +102,7 @@ androidComponents {
                     .mapNotNull { it.moduleVersion?.let { id -> "${id.group}:${id.name}:${id.version}" } }.distinct()
             })
             v6Inputs.from(rootProject.file("scripts/prepare-ledger-v6-assets.py"),
+                rootProject.fileTree("third_party/bank-recognition"),
                 rootProject.file("third_party/ocr-runtime/config/upstream-lock.json"), rootProject.file("third_party/ocr-runtime/config/ledger-v6-runtime-lock.json"),
                 rootProject.fileTree("third_party/ocr-runtime/licenses"),
                 rootProject.fileTree(".tools/ocr-ab/sdk/src/main"), rootProject.file(".tools/ocr-ab/sdk/LICENSE"),

@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     internal val permissionSetup by lazy { PermissionSetupController(this) }
     internal val recentTaskVisibility by lazy { RecentTaskVisibility(this) }
     internal val billReports by lazy { BillReportController(this) }
+    internal val bankCaptureController by lazy { BankCaptureController(this) }
     @Volatile private var savedPageState: String? = null
     @Volatile private var previewBytes: ByteArray? = null
     private val localOrigin = "https://appassets.androidplatform.net"
@@ -219,12 +220,30 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         requestFeedbackPermission()
         webView.loadUrl("$localOrigin/web/index.html")
+        showFirstLaunchNotice()
         uiScope.launch { ledger.revision.collect { refresh() } }
         uiScope.launch { ledger.updates.state.collect { dispatch("appUpdate", ledger.updates.snapshot()) } }
         uiScope.launch { delay(3000); ledger.updates.check(automatic = true) }
         uiScope.launch {
             ledger.importer.state.collect { state -> renderImportState(state) }
         }
+    }
+
+    private fun showFirstLaunchNotice() {
+        if(!FirstLaunchNotice.consume(this))return
+        val sheet=MintDialog(this,"权限与隐私说明")
+        sheet.content.addView(sheet.text("欢迎使用 My wallet。为了帮你自动记账，部分功能需要你主动授权。系统可能显示“高敏感权限”或“危险”提示，请先了解这些权限在本应用中的用途，再决定是否开启。",14,MintDialog.INK))
+        sheet.label("为什么需要这些权限？")
+        sheet.content.addView(sheet.text("无障碍权限：用于识别微信、支付宝支持的支付或收款结果页面，截图并提取记账信息，也用于摇一摇截图补录。应用不会代你发起付款、转账或输入支付密码。\n\n通知与短信权限：仅在你开启银行交易识别后，用于识别所选银行的新交易提醒，提取金额、收支方向和银行卡尾号。不读取历史短信，不采集其他应用的聊天通知。\n\n后台运行、自启动等设置：用于提高自动识别的稳定性，减少因系统停止后台运行而漏记的情况。",14,MintDialog.INK))
+        sheet.label("你的数据如何处理？")
+        sheet.content.addView(sheet.text("账单识别在手机本地完成，无需注册账号，不会自动上传账单、截图或短信正文。识别使用的截图、交易原文及账本保存在本机；你主动导出的备份也可能包含这些内容，请妥善保管。",14,MintDialog.INK))
+        sheet.label("授权由你决定")
+        sheet.content.addView(sheet.text("以上权限均可按需开启，也可随时在应用或系统设置中关闭。不授权仍可使用手动记账和账单文件导入等功能，对应的自动识别功能将无法使用。\n\n请根据需要选择授权；如有疑问，可以先使用手动记账，之后再开启自动识别。",14,MintDialog.INK))
+        sheet.fixedActions(
+            sheet.button("查看详细说明").apply { setOnClickListener { sheet.dismiss();privacy() } },
+            sheet.button("我已了解",true).apply { setOnClickListener { sheet.dismiss() } }
+        )
+        sheet.show()
     }
 
     private fun requestFeedbackPermission() {
@@ -320,6 +339,7 @@ class MainActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
+        bankCaptureController.resume()
         externalActivityInFlight = false
         restoreRecentTaskVisibility()
         // Restore a previously enabled listener after an update/process stop. No new consent.
@@ -527,6 +547,8 @@ class MainActivity : Activity() {
                             }
                             // Restoring data must never silently start collection or restore cloud consent.
                             ChannelSettings.Channel.entries.forEach { ledger.channels.set(it,false) }
+                            ledger.bankCapture.setEnabled(net.ankio.ledger.core.Source.SMS,false)
+                            ledger.bankCapture.setEnabled(net.ankio.ledger.core.Source.NOTIFICATION,false)
                             imported
                         }; CaptureRuntime.stopSafely(); ledger.changed(); message("已恢复 $count 笔账单，采集保持暂停，可按需开启")
                     } catch(cancelled:CancellationException) { throw cancelled }
@@ -638,8 +660,8 @@ class MainActivity : Activity() {
         if(modelPage?.isClosing==true)modelPage?.dismiss(false)
         if(modelPage!=null)return
         val sheet=MintDialog(this,"数据与隐私","截图与账本保存在本机")
-        sheet.content.addView(sheet.text("识别在本机完成，截图不上传。\n\n只检查已授权的交易页面，不读取短信或其他应用通知，不代你操作付款。\n\n自动识别与摇一摇可分别暂停。\n\n卸载或清除数据会删除账本，请先导出备份。",14,MintDialog.INK).apply { setPadding(0,0,0,sheet.dp(14)) })
-        val privacyDetails=sheet.text("账单、账户、分类、备注及新增、修改、删除操作均在本机完成和保存。应用不自动同步完整账本。卸载或清除应用数据会删除本机账本，请主动导出备份。\n\n自动记账、摇一摇和截图导入均在本机识别，无需配置，截图不上传。主动摇动手机或选择图片时取图识别；另外同意并开启支付自动识别后，只会检查你主动选择的应用中的前台付款或微信转账收款成功页，先从可读取的节点确认成功状态和单笔金额，再核对当前页面后截图识别。出现输入框、密码或验证提示，或无法确认页面时直接跳过，不用截图来猜测是否成功。摇一摇也不能绕过这层检查。付款成功后自动记录支出，不等待对方确认收款；微信明确显示“你已收款，资金已存入零钱”、金额及转账和收款时间时，自动记录转账收入。待你收款不记账；其他收入可手动记账、导入截图或主动摇一摇记录。识别成功后直接记账，可在详情中编辑或删除。不会代你点击、收款或支付。识别开始即保存本地任务；识别中、成功、失败均可查看。识别截图会压缩后保存在应用私有目录，用于详情核对。账单与任务共享同一张图片。已关联账单的付款及退款截图随识别历史保留，按第 1 次、第 2 次顺序核对。未关联的成功任务截图默认保留30天，失败截图7天，并按${ScreenshotStore.MAX_BYTES / (1024 * 1024)}MiB容量预算清理；仍被账单历史或待识别任务引用的图片继续保留。清理截图不删除账单、识别历史和商户图标，缺失图片会明确提示。删除最后一个引用后释放图片。完整 ZIP 备份包含账单、识别历史、截图、商户图标、账户及分类，相同图片只保存一次；支持恢复旧版 JSON。账单 CSV 可导出全部月份的已入账收支，通用格式保留商户与订单号，也提供钱迹官方模板格式。失败识别任务不作为账单导出，也不进入完整备份。\n\n此版本不再读取短信和其他应用通知。没有显示前台结果页的后台代扣可能漏记，可打开交易详情后摇一摇补录。暂停自动识别与关闭摇一摇分别生效；撤销无障碍授权会同时停止两种截图功能。",14,MintDialog.MUTED).apply { visibility=View.GONE }
+        sheet.content.addView(sheet.text("识别在本机完成，截图不上传。\n\n只检查已授权的交易页面。银行通知与消费短信需要另外同意开启，仅处理所选银行的新交易提醒；不读取历史短信，不代你操作付款。\n\n自动识别与摇一摇可分别暂停。\n\n卸载或清除数据会删除账本，请先导出备份。",14,MintDialog.INK).apply { setPadding(0,0,0,sheet.dp(14)) })
+        val privacyDetails=sheet.text("账单、账户、分类、备注及新增、修改、删除操作均在本机完成和保存。应用不自动同步完整账本。卸载或清除应用数据会删除本机账本，请主动导出备份。\n\n自动记账、摇一摇和截图导入均在本机识别，无需配置，截图不上传。主动摇动手机或选择图片时取图识别；另外同意并开启支付自动识别后，只会检查你主动选择的应用中的前台付款或微信转账收款成功页，先从可读取的节点确认成功状态和单笔金额，再核对当前页面后截图识别。出现输入框、密码或验证提示，或无法确认页面时直接跳过，不用截图来猜测是否成功。摇一摇也不能绕过这层检查。付款成功后自动记录支出，不等待对方确认收款；微信明确显示“你已收款，资金已存入零钱”、金额及转账和收款时间时，自动记录转账收入。待你收款不记账；其他收入可手动记账、导入截图或主动摇一摇记录。识别成功后直接记账，可在详情中编辑或删除。不会代你点击、收款或支付。识别开始即保存本地任务；识别中、成功、失败均可查看。识别截图会压缩后保存在应用私有目录，用于详情核对。账单与任务共享同一张图片。已关联账单的付款及退款截图随识别历史保留，按第 1 次、第 2 次顺序核对。未关联的成功任务截图默认保留30天，失败截图7天，并按${ScreenshotStore.MAX_BYTES / (1024 * 1024)}MiB容量预算清理；仍被账单历史或待识别任务引用的图片继续保留。清理截图不删除账单、识别历史和商户图标，缺失图片会明确提示。删除最后一个引用后释放图片。完整 ZIP 备份包含账单、识别历史、截图、商户图标、账户及分类，相同图片只保存一次；支持恢复旧版 JSON。账单 CSV 可导出全部月份的已入账收支，通用格式保留商户与订单号，也提供钱迹官方模板格式。失败识别任务不作为账单导出，也不进入完整备份。\n\n银行 App 通知及消费短信识别默认关闭，需单独授权，仅处理所选银行的新提醒。消息在本机解析，交易原文随账单本地保存，不写入调试日志；银行卡按银行及四位尾号匹配，无法确认的交易进入待确认。没有显示前台结果页的后台代扣可能漏记，可打开交易详情后摇一摇补录。暂停自动识别与关闭摇一摇分别生效；撤销无障碍授权会同时停止两种截图功能。",14,MintDialog.MUTED).apply { visibility=View.GONE }
         sheet.content.addView(sheet.button("查看完整说明").apply {
             setOnClickListener {
                 val expanded=privacyDetails.visibility!=View.VISIBLE
@@ -729,6 +751,7 @@ class MainActivity : Activity() {
     }
     override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray) {
         super.onRequestPermissionsResult(requestCode,permissions,grantResults); refresh()
+        if(requestCode==BankCaptureController.SMS_PERMISSION)bankCaptureController.permissionResult()
         if(permissionSetup.active)permissionSetup.resume()
     }
     companion object { const val OPEN_RECORD="net.ankio.ledger.OPEN_RECORD";const val IMAGE_REQUEST=10; const val EXPORT_REQUEST=11; const val RESTORE_REQUEST=12; const val DIAGNOSTICS_REQUEST=13;const val CSV_GENERAL_REQUEST=14;const val CSV_QIANJI_REQUEST=15;const val CSV_IMPORT_REQUEST=16 }

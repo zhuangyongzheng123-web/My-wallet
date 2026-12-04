@@ -36,7 +36,7 @@ class LedgerViews056Test {
                 ui.run("document.querySelector('#delete-undo button').click()")
                 assertNotNull(app.store.get(ids[1]));assertEquals("false",ui.value("!!document.querySelector('#delete-undo')"))
                 ui.run("query='';refresh();go('stats');statsType='income';drawStats();showDataTools()")
-                assertEquals("true",ui.value("!!document.querySelector('#import-bills')"))
+                assertEquals("true",ui.value("!!document.querySelector('#import-ledger')"))
             }
         } finally { ids.forEach(app.store::delete);app.changed() }
     }

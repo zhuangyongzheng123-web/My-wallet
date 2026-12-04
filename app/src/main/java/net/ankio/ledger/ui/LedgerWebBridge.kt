@@ -35,6 +35,12 @@ class LedgerWebBridge(private val activity: MainActivity) {
     fun snapshot(): String = buildSnapshot().toString()
 
     @JavascriptInterface
+    fun setBankCapture(key:String,enabled:Boolean)=onMain { activity.bankCaptureController.change(key,enabled) }
+
+    @JavascriptInterface
+    fun configureBankCapture()=onMain { activity.bankCaptureController.configure() }
+
+    @JavascriptInterface
     fun updateState(): String = app.updates.snapshot()
 
     @JavascriptInterface
@@ -98,7 +104,8 @@ class LedgerWebBridge(private val activity: MainActivity) {
     private fun snapshotViewData(month:String,search:String,limit:Int,direction:String,known:String):JSONObject = try {
         val read=LedgerReadView(app.store)
         val key="${app.revision.value}|$month|$search|$limit|$direction|${System.currentTimeMillis()/30_000}|${app.channels.permitted(ChannelSettings.Channel.OCR)}|${net.ankio.ledger.capture.CaptureRuntime.running}|${net.ankio.ledger.capture.ScreenCaptureService.current!=null}"
-        if(known==key)JSONObject().put("ok",true).put("unchanged",true)
+        val stateKey="$key|${app.bankCapture.generation}|${app.bankCapture.permitted(Source.SMS)}|${app.bankCapture.permitted(Source.NOTIFICATION)}|${net.ankio.ledger.capture.BankNotificationService.connected}"
+        if(known==stateKey)JSONObject().put("ok",true).put("unchanged",true)
         else {
             val view=read.records(month,search,limit=200,direction=direction)
             // Each page is bounded, even when the caller requests more history.
@@ -110,7 +117,7 @@ class LedgerWebBridge(private val activity: MainActivity) {
                 view.put("hasMore",next.getBoolean("hasMore"))
             }
             view.put("summary",read.summary(month)).put("month",month)
-            buildSnapshot(view).put("viewKey",key)
+            buildSnapshot(view).put("viewKey",stateKey)
         }
     } catch(_:Exception) { failure("账本读取失败，请重试") }
 
@@ -233,6 +240,7 @@ class LedgerWebBridge(private val activity: MainActivity) {
             .put("screenshotStorage",app.screenshots.stats())
             .put("monthlyBudgetCents",app.monthlyBudget.cents())
             .put("hideFromRecents",activity.recentTaskVisibility.hidden())
+            .put("bankCapture",app.bankCapture.snapshot())
             .put("status", app.channels.lastStatus())
     } catch (_: Exception) {
         // An explicit error avoids making a failed read look like an empty ledger.

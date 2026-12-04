@@ -7,6 +7,8 @@ import net.ankio.ledger.core.Money
 import net.ankio.ledger.core.PaymentApps
 import net.ankio.ledger.core.RecordState
 import net.ankio.ledger.core.Source
+import net.ankio.ledger.core.BankMessages
+import net.ankio.ledger.core.BankAccountMatcher
 
 /** Runs inside LedgerStore's transaction. Stored effects make every reversal idempotent. */
 internal object AccountPostings {
@@ -69,7 +71,7 @@ internal object AccountPostings {
         val current=account(db,uid)?:return
         val next=Math.addExact(current.first,delta)
         require(next in -Money.MAX_CENTS..Money.MAX_CENTS) { "账户余额超出范围" }
-        db.execSQL("UPDATE accounts SET balance_adjustment=balance_adjustment+? WHERE uid=?",arrayOf(delta,uid))
+        db.execSQL("UPDATE accounts SET balance_adjustment=balance_adjustment+? WHERE uid=?",arrayOf<Any>(delta,uid))
     }
 
     internal fun effect(type:AccountType,amount:Long,direction:Direction):Long {
@@ -78,12 +80,14 @@ internal object AccountPostings {
     }
 
     fun synchronize(db:SQLiteDatabase,id:Long,assignDefault:Boolean=false) {
-        val stored=db.rawQuery("SELECT account_uid,account_effect,state,amount,direction,source,origin FROM records WHERE id=?",arrayOf(id.toString())).use {
+        val stored=db.rawQuery("SELECT account_uid,account_effect,state,amount,direction,source,origin,raw_text FROM records WHERE id=?",arrayOf(id.toString())).use {
             if(!it.moveToFirst())return
-            Entry(if(it.isNull(0))null else it.getString(0),it.getLong(1),it.getString(2),if(it.isNull(3))null else it.getLong(3),if(it.isNull(4))null else it.getString(4),it.getString(5),it.getString(6))
+            Entry(if(it.isNull(0))null else it.getString(0),it.getLong(1),it.getString(2),if(it.isNull(3))null else it.getLong(3),if(it.isNull(4))null else it.getString(4),it.getString(5),it.getString(6),it.getString(7))
         }
         var uid=stored.uid
-        if(uid==null && assignDefault && stored.state==RecordState.POSTED.name) {
+        val bank=when(stored.source) { Source.SMS.name->BankMessages.senderBank(stored.origin);Source.NOTIFICATION.name->BankMessages.packageBank(stored.origin);else->null }
+        if(uid==null && assignDefault && bank!=null)uid=bankAccount(db,bank,stored.text)
+        if(uid==null && assignDefault && bank==null && stored.state==RecordState.POSTED.name) {
             val channel=if(stored.source==Source.MANUAL.name)null else when(stored.origin) {
                 PaymentApps.WECHAT -> "wechat"
                 PaymentApps.ALIPAY -> "alipay"
@@ -99,6 +103,11 @@ internal object AccountPostings {
         if(uid!=null)adjust(db,uid,effect-stored.effect)
         db.update("records",ContentValues().apply { put("account_uid",uid);put("account_effect",effect) },"id=?",arrayOf(id.toString()))
     }
+
+    internal fun bankAccount(db:SQLiteDatabase,bank:BankMessages.Bank,text:String):String? = BankAccountMatcher.match(bank,
+        BankMessages.tails(text).singleOrNull(),db.rawQuery("SELECT uid,name,description,kind FROM accounts",null).use { cursor->
+            buildList { while(cursor.moveToNext())add(BankAccountMatcher.Account(cursor.getString(0),cursor.getString(1),cursor.getString(2),cursor.getString(3))) }
+        })
 
     fun select(db:SQLiteDatabase,id:Long,uid:String?) {
         require(uid==null || account(db,uid)!=null) { "账户已不存在，请重新选择" }
@@ -118,5 +127,5 @@ internal object AccountPostings {
         db.update("records",ContentValues().apply { put("account_effect",0) },"id=?",arrayOf(id.toString()))
     }
 
-    private data class Entry(val uid:String?,val effect:Long,val state:String,val amount:Long?,val direction:String?,val source:String,val origin:String)
+    private data class Entry(val uid:String?,val effect:Long,val state:String,val amount:Long?,val direction:String?,val source:String,val origin:String,val text:String)
 }
