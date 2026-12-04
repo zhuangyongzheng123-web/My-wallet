@@ -79,7 +79,8 @@ class CsvImportFlowTest {
         fun row(id:String,kind:String,product:String,direction:String,amount:String="10.00",status:String="交易成功")=
             "2026-12-01 12:00:00,$kind,导入界面测试商户,test@example.invalid,$product,$direction,$amount,余额,$status,$prefix-$id,merchant-$id,,,"
         val text=listOf("支付宝交易明细说明",header,row("posted","日用百货","普通商品","支出"),
-            row("refund","退款","退款商品","不计收支","3.00","退款成功"),row("invest","投资理财","待核对理财","收入"),
+            row("refund","退款","退款商品","不计收支","3.00","退款成功"),row("invest","投资理财","普通理财","收入"),
+            row("pending","日用百货","状态待核对","支出",status="等待付款"),
             row("skip","账户存取","充值","不计收支"),row("invalid","日用百货","无效金额","支出","1.001")).joinToString("\r\n")
         val uri=app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME,"$prefix.csv");put(MediaStore.MediaColumns.MIME_TYPE,"text/csv")
@@ -92,22 +93,25 @@ class CsvImportFlowTest {
                 assertFalse(app.store.all().any { it.bill.transactionId?.startsWith(prefix)==true })
                 scenario.onActivity {
                     val labels=views(preview.content).filterIsInstance<TextView>().map { it.text.toString() }
-                    assertTrue(labels.any { "共 5 笔 · 可入账 1 笔" in it })
-                    assertTrue(labels.any { "待确认 2 笔" in it && "跳过 1 笔" in it && "无效 1 笔" in it })
+                    assertTrue(labels.any { "共 6 笔 · 可入账 3 笔" in it })
+                    assertTrue(labels.any { "待确认 1 笔" in it && "跳过 1 笔" in it && "无效 1 笔" in it })
                     views(preview.content).filterIsInstance<Button>().single { it.text.startsWith("查看处理明细") }.performClick()
                     val windows=android.view.inspector.WindowInspector.getGlobalWindowViews().flatMap(::views)
                     val detailLabels=windows.filterIsInstance<TextView>().map { it.text.toString() }
-                    assertTrue(detailLabels.any { "退款无法可靠关联原支出" in it })
+                    assertTrue(detailLabels.any { "等待付款" in it })
                     assertTrue(detailLabels.any { "跳过：" in it && "不计收支" in it })
                     windows.filterIsInstance<Button>().single { it.text.toString()=="返回预览" }.performClick()
                 }
                 val bitmap=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
                 java.io.File(app.cacheDir,"statement-import-preview.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
-                scenario.onActivity { views(preview.content).filterIsInstance<Button>().single { it.text.startsWith("确认导入 3 笔") }.performClick() }
+                scenario.onActivity { views(preview.content).filterIsInstance<Button>().single { it.text.startsWith("确认导入 4 笔") }.performClick() }
                 val deadline=SystemClock.elapsedRealtime()+10000
-                while(app.store.all().count { it.bill.transactionId?.startsWith(prefix)==true }<3 && SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(30)
+                while(app.store.all().count { it.bill.transactionId?.startsWith(prefix)==true }<4 && SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(30)
                 val imported=app.store.all().filter { it.bill.transactionId?.startsWith(prefix)==true }
-                assertEquals(3,imported.size);assertEquals(2,imported.count { it.state==RecordState.REVIEW })
+                assertEquals(4,imported.size);assertEquals(1,imported.count { it.state==RecordState.REVIEW })
+                assertEquals(3,imported.count { it.state==RecordState.POSTED })
+                val refund=imported.single { it.bill.transactionId=="$prefix-refund" }
+                assertEquals(Direction.INCOME,refund.bill.direction);assertEquals(300L,refund.bill.amountCents)
             }
         } finally {
             app.store.all().filter { it.bill.transactionId?.startsWith(prefix)==true }.forEach { app.store.delete(it.id) };app.changed()

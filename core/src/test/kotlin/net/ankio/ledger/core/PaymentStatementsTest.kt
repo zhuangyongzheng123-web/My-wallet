@@ -80,12 +80,17 @@ class PaymentStatementsTest {
         assertEquals(1,result.skipped.size);assertTrue(result.skipped.single().message.contains("并入"))
     }
 
-    @Test fun unrelatedRefundsRemainPendingWithNoInventedIncomeOrOriginalAmount() {
+    @Test fun unrelatedCompletedRefundsPostAsIncomeWithoutOriginalOrder() {
         val result=read(csv(aliHeader,listOf(ali(),ali(id="unrelated-refund-9876",type="退款",direction="不计收支",amount="10.00",status="退款成功"))))
         assertEquals(2,result.entries.size)
-        val pending=result.entries.single { it.review }
-        assertNull(pending.bill.amountCents);assertNull(pending.bill.direction);assertNull(pending.bill.refund)
-        assertTrue(pending.note.contains("退款金额：¥10"));assertTrue(pending.bill.reason.contains("原支出"))
+        val refund=result.entries.last()
+        assertFalse(refund.review);assertEquals(1000L,refund.bill.amountCents)
+        assertEquals(Direction.INCOME,refund.bill.direction);assertNull(refund.bill.refund)
+        assertTrue(refund.note.contains("退款金额：¥10"));assertTrue(refund.note.contains("未抵扣原支出"))
+        assertEquals(10000L,result.entries.first().bill.amountCents)
+        val wechat=read(csv(wxHeader,listOf(wx(id="wx-unlinked-1234",type="商户退款",direction="收入",amount="3.45",status="退款成功")))).entries.single()
+        assertFalse(wechat.review);assertEquals(345L,wechat.bill.amountCents)
+        assertEquals(Direction.INCOME,wechat.bill.direction);assertNull(wechat.bill.refund)
     }
 
     @Test fun duplicateRefundEvidenceCannotBeSubtractedTwice() {
@@ -94,15 +99,19 @@ class PaymentStatementsTest {
         assertEquals(7000L,result.entries.single().bill.amountCents);assertEquals(2,result.skipped.size)
     }
 
-    @Test fun movementsAreExcludedButInvestmentYieldIsIncomeAndUnknownInvestmentNeedsReview() {
+    @Test fun movementsStayExcludedAndOtherInvestmentsUseStatementDirection() {
         val result=read(csv(aliHeader,listOf(
             ali(id="ali-yield-1234",type="投资理财",product="余额宝收益发放",direction="收入"),
             ali(id="ali-principal-1234",type="投资理财",product="基金卖出",direction="收入"),
             ali(id="ali-unknown-1234",type="投资理财",product="其他理财产品",direction="收入"),
+            ali(id="ali-invest-expense-1234",type="投资理财",product="其他理财扣款",direction="支出"),
+            ali(id="ali-invest-excluded-1234",type="投资理财",product="其他理财产品",direction="不计收支"),
             ali(id="ali-repay-1234",type="信用借还",direction="不计收支",status="还款成功"))))
-        assertEquals(2,result.entries.size);assertEquals(2,result.skipped.size)
-        assertEquals(Direction.INCOME,result.entries.first().bill.direction)
-        assertFalse(result.entries.first().review);assertTrue(result.entries.last().review);assertNull(result.entries.last().bill.direction)
+        assertEquals(3,result.entries.size);assertEquals(3,result.skipped.size)
+        assertEquals(listOf(Direction.INCOME,Direction.INCOME,Direction.EXPENSE),result.entries.map { it.bill.direction })
+        assertTrue(result.entries.none { it.review });assertTrue(result.entries.all { it.bill.amountCents==10000L })
+        assertTrue(read(csv(aliHeader,listOf(ali(type="投资理财",direction="收入",status="处理中")))).entries.single().review)
+        assertTrue(read(csv(aliHeader,listOf(ali(type="投资理财",direction="/")))).entries.single().review)
         val wx=read(csv(wxHeader,listOf(wx(type="零钱提现",direction="/",status="提现已到账"))))
         assertEquals(1,wx.skipped.size);assertTrue(wx.entries.isEmpty())
     }
@@ -119,10 +128,12 @@ class PaymentStatementsTest {
         assertEquals(4,result.total);assertEquals(3,result.errors.size);assertEquals(1,result.entries.size)
     }
 
-    @Test fun excessiveRefundIsNotAppliedAndCreditRemainsPending() {
+    @Test fun excessiveRefundDoesNotChangeOriginalAndCompletedCreditPostsIndependently() {
         val result=read(csv(aliHeader,listOf(ali(amount="5.00"),
             ali(id="refund-ali-original-12345-01",type="退款",direction="不计收支",amount="6.00",status="退款成功"))))
-        assertEquals(1,result.errors.size);assertTrue(result.entries.single().review)
+        assertEquals(1,result.errors.size);assertFalse(result.entries.single().review)
+        assertEquals(600L,result.entries.single().bill.amountCents)
+        assertEquals(Direction.INCOME,result.entries.single().bill.direction)
     }
 
     @Test fun zeroTransactionsAreSkippedAndFailedRefundCannotReduceAnExpense() {

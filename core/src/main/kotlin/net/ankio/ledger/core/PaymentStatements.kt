@@ -117,9 +117,14 @@ object PaymentStatements {
         }
         for(refund in refunds.filterNot { it in consumed }) {
             if(refund.amount==0L) { skipped.add(Issue(refund.row,"零金额记录不产生收支"));continue }
-            val reason="退款无法可靠关联原支出，请核对原账单；不要作为收入入账"
-            entries.add(Entry(refund.row,refund.order,ParsedBill(null,null,refund.merchant,"退款待核对",refund.at,refund.order,false,reason,true),
-                note(provider,refund,"退款金额：¥${Money.display(refund.amount)}；$reason"),true))
+            val completed=refund.status=="退款成功" || provider=="wechat" &&
+                (refund.status=="已全额退款" || refundAmountPattern.matches(refund.status))
+            val reason=if(completed)"" else "退款状态“${refund.status.take(40)}”需要核对"
+            entries.add(Entry(refund.row,refund.order,ParsedBill(if(completed)refund.amount else null,
+                if(completed)Direction.INCOME else null,refund.merchant,if(completed)"退款" else "退款待核对",
+                refund.at,refund.order,completed,reason,true),
+                note(provider,refund,"退款金额：¥${Money.display(refund.amount)}；"+
+                    if(completed)"独立退款按收入入账，未抵扣原支出" else reason),!completed))
         }
         return Document(provider,entries.sortedBy { it.row },skipped.sortedBy { it.row },errors,total)
     }
@@ -127,7 +132,7 @@ object PaymentStatements {
     private fun entry(provider:String,row:Raw,credits:List<Raw>):Entry? {
         if(row.amount==0L || isMovement(provider,row) || row.direction=="不计收支")return null
         var reason=""
-        var direction=when(row.direction) { "支出" -> Direction.EXPENSE;"收入" -> Direction.INCOME;else -> null }
+        val direction=when(row.direction) { "支出" -> Direction.EXPENSE;"收入" -> Direction.INCOME;else -> null }
         if(direction==null)reason="收支方向不明确，请核对"
         var refunded=0L
         val creditTotal=credits.distinctBy { it.order }.fold(0L) { sum,credit -> Math.addExact(sum,credit.amount) }
@@ -148,11 +153,6 @@ object PaymentStatements {
             if(refunded!=row.amount)reason="交易已关闭，但关联退款未覆盖原付款，请核对"
         } else if(row.status !in setOf("交易成功","支付成功","对方已收钱","已转账","已存入零钱","已到账","等待确认收货",
                 "已全额退款","对方已退还") && !row.status.startsWith("已退款"))reason=reason.ifBlank { "交易状态“${row.status.take(40)}”需要核对" }
-        if(provider=="alipay" && row.kind=="投资理财") {
-            if(!(direction==Direction.INCOME && Regex("收益|分红|利息").containsMatchIn(row.product))) {
-                reason="理财记录无法确定是收益还是本金，请核对";direction=null
-            }
-        }
         val refund=if(refunded>0)RefundInfo(provider,row.amount,refunded) else null
         val review=reason.isNotEmpty()
         val evidence=if(refunded>0)"原付款：¥${Money.display(row.amount)}；退款：¥${Money.display(refunded)}；" else ""

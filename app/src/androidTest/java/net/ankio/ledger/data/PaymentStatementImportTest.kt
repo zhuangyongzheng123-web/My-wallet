@@ -28,7 +28,7 @@ class PaymentStatementImportTest {
         "2026-12-01 12:00:00,$kind,测试商户,test@example.invalid,$product,$direction,$amount,余额,$status,$id\t,merchant-1234\t,,"
     private fun document(vararg rows:String)=LedgerCsvImport.read(("账单说明\r\n$header\r\n"+rows.joinToString("\r\n")+"\r\n").toByteArray(Charset.forName("GB18030")).inputStream())
 
-    @Test fun officialImportPersistsPendingWithoutCountingOrChangingBalancesAndReimportIsIdempotent() {
+    @Test fun officialImportPostsInvestmentsWithoutChangingBalancesAndReimportIsIdempotent() {
         val target=store()
         val account=target.saveAccount(LedgerAccount(name="导入前余额",amountCents=123456,kind="alipay"))
         target.setDefaultAccount(account.uid);target.setChannelDefaultAccount("alipay",account.uid)
@@ -36,11 +36,11 @@ class PaymentStatementImportTest {
             row(id="test-withdraw-1234",kind="账户存取",direction="不计收支"))
         val balances=target.accounts()
         val preview=LedgerCsvImport.preview(target,document)
-        assertEquals(3,preview.total);assertEquals(2,preview.ready);assertEquals(1,preview.review);assertEquals(1,preview.skipped.size)
+        assertEquals(3,preview.total);assertEquals(2,preview.ready);assertEquals(0,preview.review);assertEquals(1,preview.skipped.size)
         assertTrue(target.all().isEmpty())
         assertEquals(2,LedgerCsvImport.apply(target,document).imported)
-        assertEquals(1,target.all().count { it.state==RecordState.POSTED })
-        assertEquals(1,target.pending().size);assertEquals(balances,target.accounts())
+        assertEquals(2,target.all().count { it.state==RecordState.POSTED })
+        assertTrue(target.pending().isEmpty());assertEquals(balances,target.accounts())
         assertEquals(2,LedgerCsvImport.preview(target,document).duplicates)
         assertEquals(0,LedgerCsvImport.apply(target,document).imported)
     }
@@ -75,18 +75,22 @@ class PaymentStatementImportTest {
         assertEquals(1,target.all().size)
     }
 
-    @Test fun unresolvedRefundStoresNoFakeIncomeAndReviewedRecordsSurviveBackup() {
+    @Test fun independentRefundPostsIncomeSurvivesBackupAndReimportDoesNotDuplicate() {
         val target=store()
         val input=document(row(id="orphan-refund-1234",amount="3.00",kind="退款",direction="不计收支",status="退款成功"))
-        assertEquals(1,LedgerCsvImport.apply(target,input).review)
-        val pending=target.all().single()
-        assertEquals(RecordState.REVIEW,pending.state);assertNull(pending.bill.amountCents);assertNull(pending.bill.direction)
-        assertTrue(pending.note.contains("退款金额"))
+        assertEquals(0,LedgerCsvImport.apply(target,input).review)
+        val posted=target.all().single()
+        assertEquals(RecordState.POSTED,posted.state);assertEquals(300L,posted.bill.amountCents)
+        assertEquals(Direction.INCOME,posted.bill.direction);assertNull(posted.bill.refund)
+        assertTrue(posted.note.contains("退款金额"));assertTrue(target.pending().isEmpty())
+        assertEquals(1,LedgerCsvImport.preview(target,input).duplicates)
+        assertEquals(0,LedgerCsvImport.apply(target,input).imported)
         val backup=LedgerBackup.encode(target,net.ankio.ledger.capture.ChannelSettings(context))
         val decoded=LedgerBackup.decode(backup.byteInputStream())
         val restored=store();assertEquals(1,restored.merge(decoded.records))
-        assertEquals(pending.bill,restored.pending().single().bill)
-        assertEquals(pending.identities,restored.pending().single().identities)
+        assertEquals(posted.bill,restored.all().single().bill)
+        assertEquals(posted.identities,restored.all().single().identities)
+        assertEquals(RecordState.POSTED,restored.all().single().state)
     }
 
     @Test fun xlsxParserRunsOnAndroidAndFullRefundImportsAsZeroNetExpense() {
