@@ -131,7 +131,7 @@ Manifest 不声明 `READ_SMS` / `RECEIVE_SMS`，没有注册通知监听服务�
 
 ## 安装与快速开始
 
-需要 **Android 11 或更新版本的 ARM64 手机**。在 [My wallet 最新 Release](https://github.com/zhuangyongzheng123-web/My-wallet-releases/releases/latest) 下载 `My-wallet-版本号-arm64-v8a.apk`；同页提供对应源码 ZIP、更新清单和 SHA-256 校验文件。也可[自行从源码构建](#从源码构建)。
+需要 **Android 11 或更新版本的 ARM64 手机**。在 [My wallet 最新 Release](https://github.com/zhuangyongzheng123-web/My-wallet/releases/latest) 下载 `My-wallet-版本号-arm64-v8a.apk`；同页提供对应源码 ZIP、更新清单和 SHA-256 校验文件。也可[自行从源码构建](#从源码构建)。
 
 1. **安装应用**：下载安装 APK；打开My wallet即可手动记录收支。从本地调试版切换时，若系统提示签名不一致，请先导出完整备份，再卸载旧版、安装并恢复备份。
 2. **开启自动记账**：进入「我的」，在「支付自动识别」中开启需要的微信或支付宝开关。
